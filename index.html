@@ -93,6 +93,7 @@ h3 .tm{display:inline;white-space:nowrap}h3 .tm .fl{display:inline-block;vertica
 .lk{display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:inherit;font:600 15px Saira,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lk:hover{text-decoration-thickness:2px}
 #prev{margin-top:48px;padding-top:28px;border-top:3px solid var(--ink);scroll-margin-top:52px;outline:0}.win{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:8px;font-weight:600}.win .tm+span{font-weight:400}
 .cb img{background:#fff;padding:2px;border-radius:3px}.mb .cb img{padding:1px;border-radius:2px}
+html,body{overflow-x:clip}#cal,#main{touch-action:pan-y pinch-zoom}#cal.sw,#main.sw{will-change:transform}
 button.cb{cursor:pointer}button.cb:hover{outline:2px solid var(--ink);outline-offset:1px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
 th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
@@ -339,6 +340,25 @@ function stat(){
 function fail(t){if(!comps.length){failed=true;$('next').innerHTML=`<p>${t}</p>`}}
 let jump=false;
 addEventListener('hashchange',()=>{if(!comps.length)return;tabs();view();const y=document.querySelector('header').offsetHeight-parseFloat(getComputedStyle(document.querySelector('nav')).top||0);if(jump||scrollY>y)scrollTo(0,y);jump=false;document.querySelector('nav [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})});
+// Glisser la page : vers la gauche, onglet suivant ; vers la droite, onglet précédent.
+{let t0=null,dir=0;const P=[$('cal'),$('main')],calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const near=d=>{const L=[...document.querySelectorAll('#tabs a')],i=L.findIndex(a=>a.hasAttribute('aria-current'));return L[i+d]?.getAttribute('href')};
+ const put=(x,ms)=>P.forEach(e=>{e.classList.toggle('sw',x!==0||ms>0);e.style.transition=ms?`transform ${ms}ms ease-out`:'';e.style.transform=x?`translateX(${x}px)`:''});
+ const stop=()=>{if(t0?.on)put(0,160);t0=null};
+ addEventListener('touchstart',e=>{const t=e.touches[0];
+   // Ni sur la barre d'onglets, ni dans une fenêtre, ni au bord de l'écran (geste « retour » de l'iPhone).
+   if(e.touches.length>1||dir||e.target.closest?.('nav,dialog,select,input,textarea')||document.querySelector('dialog[open]')||t.clientX<24||t.clientX>innerWidth-12)return stop();
+   t0={x:t.clientX,y:t.clientY,at:e.timeStamp,dx:0,on:false}},{passive:true});
+ addEventListener('touchmove',e=>{if(!t0)return;if(e.touches.length>1||(window.visualViewport?.scale||1)>1.02)return stop();
+   const dx=e.touches[0].clientX-t0.x,dy=e.touches[0].clientY-t0.y;
+   if(!t0.on){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.4){t0=null;return}t0.on=true}
+   if(e.cancelable)e.preventDefault();t0.dx=dx;if(!calm())put(near(dx<0?1:-1)?dx:dx/5,0)},{passive:false});
+ addEventListener('touchend',e=>{if(!t0?.on){t0=null;return}const{dx,at}=t0,d=dx<0?1:-1,to=near(d),far=Math.abs(dx),fast=far/Math.max(1,e.timeStamp-at)>.45;
+   if(!to||!(far>innerWidth*.28||fast&&far>40))return stop();t0=null;dir=d;
+   if(calm()){location.hash=to;return}
+   put(-d*innerWidth,150);setTimeout(()=>{location.hash=to},150)});
+ addEventListener('touchcancel',stop);
+ addEventListener('hashchange',()=>{if(!dir)return;const d=dir;dir=0;if(calm())return put(0,0);put(d*innerWidth*.45,0);P[1].getBoundingClientRect();requestAnimationFrame(()=>put(0,190));setTimeout(()=>{if(!t0&&!dir)put(0,0)},230)})}
 $('lanes').addEventListener('click',e=>{const b=e.target.closest('.lane');if(b){jump=true;location.hash=b.dataset.c}});
 $('main').addEventListener('change',e=>{if(e.target.id==='bm'){bm=e.target.value;bleus();$('bm').focus()}
   if(e.target.id==='team'){team=e.target.value;store.set('rugby-team',team);teamView()}});
