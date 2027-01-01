@@ -1,6 +1,6 @@
 // Alertes « 1 h avant le match ». Aucun secret à configurer : la paire de clés Web Push (VAPID)
 // est créée au premier appel et ne quitte jamais ce service.
-// Données gardées par téléphone : adresse d'envoi fournie par l'iPhone, ses clés de chiffrement, matchs cochés.
+// Données gardées par téléphone : adresse d'envoi fournie par l'iPhone, ses clés de chiffrement, matchs cochés, équipes suivies.
 import { DurableObject } from 'cloudflare:workers';
 
 const AVANT = 60, TROP_TARD = 30, MAX_TEL = 300, MAX_MATCHS = 150, MIN = 60000;
@@ -32,7 +32,11 @@ export class Hub extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql; this.jwt = {};
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tel(ep TEXT PRIMARY KEY,p TEXT NOT NULL,a TEXT NOT NULL,vu INTEGER,essai INTEGER DEFAULT 0);
-      CREATE TABLE IF NOT EXISTS cloche(ep TEXT,m TEXT,envoye TEXT,PRIMARY KEY(ep,m));CREATE INDEX IF NOT EXISTS im ON cloche(m);`);
+      CREATE TABLE IF NOT EXISTS cloche(ep TEXT,m TEXT,envoye TEXT,PRIMARY KEY(ep,m));CREATE INDEX IF NOT EXISTS im ON cloche(m);
+      CREATE TABLE IF NOT EXISTS equipe(ep TEXT,e TEXT,PRIMARY KEY(ep,e));CREATE INDEX IF NOT EXISTS ie ON equipe(e);
+      CREATE TABLE IF NOT EXISTS sauf(ep TEXT,m TEXT,PRIMARY KEY(ep,m));
+      CREATE TABLE IF NOT EXISTS envoi(ep TEXT,m TEXT,t TEXT,PRIMARY KEY(ep,m));`);
+    // equipe : tous les matchs d'une équipe ; sauf : match décoché malgré l'équipe suivie ; envoi : alerte déjà partie, pour cet horaire.
   }
 
   // Chaînes confirmées seulement (« ? » final : à confirmer, « ~ » : une partie des matchs).
@@ -53,17 +57,31 @@ export class Hub extends DurableObject {
     if (this.data && Date.now() - this.lu < 5 * MIN) return this.data;
     try {
       const r = await fetch(this.env.DATA_URL, { cf: { cacheTtl: 60 } }); if (!r.ok) throw Error(r.status);
-      const j = await r.json(), L = {};
+      const j = await r.json(), L = {}, Q = new Set();
       for (const [c, d] of Object.entries(j.comps)) for (const [id, m] of Object.entries(d.matches || {}))
         // Sans horaire (t absent), at reste vide : la cloche est gardée et l'alerte attend que t soit connu. jour sert à refuser un match passé.
         if (m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t || m.d + 'T12:00:00Z'))) L[id] = { t: m.t, at: m.t ? Date.parse(m.t) : null, jour: Date.parse(m.t || m.d + 'T12:00:00Z'), h: m.h, a: m.a, v: m.v || '', c, n: d.short, tv: m.tv || d.tv };
-      this.data = L; this.lu = Date.now();
+      for (const d of Object.values(j.comps)) { for (const t of d.tables || []) for (const x of t.rows || []) Q.add(x.t); for (const m of Object.values(d.matches || {})) { Q.add(m.h); Q.add(m.a) } }
+      this.data = L; this.noms = Q; this.lu = Date.now();
     } catch (e) { console.error('données', String(e)); if (!this.data) throw e }
     return this.data;
   }
 
   hoteOk(ep) { try { const u = new URL(ep); return u.protocol === 'https:' && HOTES.test(u.hostname) || !!this.env.HOTE_ESSAI && u.host === this.env.HOTE_ESSAI } catch { return false } }
   liste(ep) { return this.sql.exec('SELECT m FROM cloche WHERE ep=?', ep).toArray().map(r => r.m) }
+  suivies(ep) { return this.sql.exec('SELECT e FROM equipe WHERE ep=?', ep).toArray().map(r => r.e) }
+  // Ce que le téléphone affiche : équipes suivies, et matchs cochés un par un ou couverts par une équipe.
+  async etat(ep) {
+    const M = new Set(this.liste(ep)), E = this.suivies(ep);
+    if (E.length) { const non = new Set(this.sql.exec('SELECT m FROM sauf WHERE ep=?', ep).toArray().map(r => r.m)), L = await this.matchs(); for (const id in L) if (!non.has(id) && (E.includes(L[id].h) || E.includes(L[id].a))) M.add(id) }
+    return { matchs: [...M], equipes: E };
+  }
+  inscrit(ep, s, connu) {
+    if (un64(s.keys?.p256dh || '').length !== 65 || un64(s.keys?.auth || '').length !== 16) return { corps: { erreur: 'clés invalides' }, status: 400 };
+    if (!connu && this.sql.exec('SELECT COUNT(*) n FROM tel').one().n >= MAX_TEL) return { corps: { erreur: 'complet' }, status: 429 };
+    this.sql.exec('INSERT INTO tel(ep,p,a,vu) VALUES(?,?,?,?) ON CONFLICT(ep) DO UPDATE SET p=excluded.p,a=excluded.a,vu=excluded.vu', ep, s.keys.p256dh, s.keys.auth, Date.now());
+  }
+  oublie(ep) { for (const t of ['cloche', 'equipe', 'sauf', 'envoi', 'tel']) this.sql.exec(`DELETE FROM ${t} WHERE ep=?`, ep) }
 
   async appel(path, b) {
     const R = (corps, status) => ({ corps, status });
@@ -71,23 +89,39 @@ export class Hub extends DurableObject {
     const s = b?.tel, ep = s?.endpoint;
     if (!b || typeof ep !== 'string' || ep.length > 1000 || !this.hoteOk(ep)) return R({ erreur: 'téléphone inconnu' }, 400);
     const connu = this.sql.exec('SELECT essai FROM tel WHERE ep=?', ep).toArray()[0];
-    if (path === '/mes-cloches') return R({ matchs: connu ? this.liste(ep) : [] });
+    if (path === '/mes-cloches') return R(connu ? await this.etat(ep) : { matchs: [], equipes: [] });
     if (path === '/cloche') {
       const id = b.match;
       if (typeof id !== 'string' || !/^[a-z0-9-]{2,20}$/.test(id)) return R({ erreur: 'match inconnu' }, 400);
+      const m = (await this.matchs())[id], E = this.suivies(ep), couvert = m && (E.includes(m.h) || E.includes(m.a));
       if (!b.on) {
         this.sql.exec('DELETE FROM cloche WHERE ep=? AND m=?', ep, id);
-        if (!this.liste(ep).length) this.sql.exec('DELETE FROM tel WHERE ep=?', ep);   // plus rien de coché : on oublie le téléphone
-        return R({ matchs: this.liste(ep) });
+        if (couvert) this.sql.exec('INSERT OR IGNORE INTO sauf(ep,m) VALUES(?,?)', ep, id);
+        else if (!E.length && !this.liste(ep).length) this.oublie(ep);   // plus rien de coché : on oublie le téléphone
+        return R(await this.etat(ep));
       }
-      const m = (await this.matchs())[id];
       if (!m) return R({ erreur: 'match inconnu' }, 404);
       if (m.jour - Date.now() < AVANT * MIN) return R({ erreur: 'trop tard' }, 409);
-      if (un64(s.keys?.p256dh || '').length !== 65 || un64(s.keys?.auth || '').length !== 16) return R({ erreur: 'clés invalides' }, 400);
-      if (!connu && this.sql.exec('SELECT COUNT(*) n FROM tel').one().n >= MAX_TEL || this.liste(ep).length >= MAX_MATCHS) return R({ erreur: 'complet' }, 429);
-      this.sql.exec('INSERT INTO tel(ep,p,a,vu) VALUES(?,?,?,?) ON CONFLICT(ep) DO UPDATE SET p=excluded.p,a=excluded.a,vu=excluded.vu', ep, s.keys.p256dh, s.keys.auth, Date.now());
-      this.sql.exec('INSERT OR IGNORE INTO cloche(ep,m) VALUES(?,?)', ep, id);
-      return R({ matchs: this.liste(ep) });
+      if (this.liste(ep).length >= MAX_MATCHS) return R({ erreur: 'complet' }, 429);
+      const non = this.inscrit(ep, s, connu); if (non) return non;
+      this.sql.exec('DELETE FROM sauf WHERE ep=? AND m=?', ep, id);
+      if (!couvert) this.sql.exec('INSERT OR IGNORE INTO cloche(ep,m) VALUES(?,?)', ep, id);
+      return R(await this.etat(ep));
+    }
+    if (path === '/equipe') {
+      const e = b.equipe;
+      if (typeof e !== 'string' || !e || e.length > 40) return R({ erreur: 'équipe inconnue' }, 400);
+      if (!b.on) {
+        this.sql.exec('DELETE FROM equipe WHERE ep=? AND e=?', ep, e);
+        if (!this.suivies(ep).length) { this.sql.exec('DELETE FROM sauf WHERE ep=?', ep); if (!this.liste(ep).length) this.oublie(ep) }
+        return R(await this.etat(ep));
+      }
+      const L = await this.matchs();
+      if (!this.noms.has(e)) return R({ erreur: 'équipe inconnue' }, 404);
+      const non = this.inscrit(ep, s, connu); if (non) return non;
+      this.sql.exec('INSERT OR IGNORE INTO equipe(ep,e) VALUES(?,?)', ep, e);
+      for (const id in L) if (L[id].h === e || L[id].a === e) this.sql.exec('DELETE FROM sauf WHERE ep=? AND m=?', ep, id);   // on repart de tous ses matchs
+      return R(await this.etat(ep));
     }
     if (path === '/essai') {
       if (!connu) return R({ erreur: 'activez d’abord une cloche' }, 404);
@@ -101,17 +135,18 @@ export class Hub extends DurableObject {
 
   // Chaque minute : les matchs cochés qui commencent dans une heure ou moins, pas encore annoncés à cet horaire.
   async tic() {
-    const ids = this.sql.exec('SELECT DISTINCT m FROM cloche').toArray().map(r => r.m); if (!ids.length) return 0;
+    if (!this.sql.exec('SELECT 1 FROM tel LIMIT 1').toArray().length) return 0;
     const L = await this.matchs(), now = Date.now(); let n = 0;
-    for (const id of ids) {
-      const m = L[id]; if (!m || !m.at) continue;
+    for (const id in L) {
+      const m = L[id]; if (!m.at) continue;
       const reste = (m.at - now) / MIN; if (reste > AVANT + .5 || reste < TROP_TARD) continue;
       const min = Math.round(reste), h = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.at);
       const msg = { titre: `🏉 ${m.h} – ${m.a}`, texte: `Coup d’envoi à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}.${this.tele(m.tv)}`, tag: id, onglet: m.c };
       // 40 envois par minute au plus (limite de l'offre gratuite) ; le reste part à la minute suivante.
-      for (const r of this.sql.exec('SELECT ep FROM cloche WHERE m=? AND (envoye IS NULL OR envoye<>?) LIMIT ?', id, m.t, 40 - n).toArray()) {
+      for (const r of this.sql.exec(`SELECT ep FROM (SELECT ep FROM cloche WHERE m=? UNION SELECT ep FROM equipe WHERE e IN (?,?) AND ep NOT IN (SELECT ep FROM sauf WHERE m=?))
+        WHERE ep NOT IN (SELECT ep FROM envoi WHERE m=? AND t=?) LIMIT ?`, id, m.h, m.a, id, id, m.t, 40 - n).toArray()) {
         const st = await this.envoie(r.ep, msg); n++;
-        if (st >= 200 && st < 300) this.sql.exec('UPDATE cloche SET envoye=? WHERE ep=? AND m=?', m.t, r.ep, id);
+        if (st >= 200 && st < 300) this.sql.exec('INSERT OR REPLACE INTO envoi(ep,m,t) VALUES(?,?,?)', r.ep, id, m.t);
       }
       if (n >= 40) break;
     }
@@ -128,7 +163,7 @@ export class Hub extends DurableObject {
         j = this.jwt[aud] = { exp, v: x + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k.priv, enc.encode(x))) };
       }
       const r = await fetch(ep, { method: 'POST', body: await chiffre(JSON.stringify(msg), un64(t.p), un64(t.a)), headers: { authorization: `vapid t=${j.v}, k=${k.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '1800', urgency: 'high' } });
-      if (r.status === 404 || r.status === 410) { this.sql.exec('DELETE FROM cloche WHERE ep=?', ep); this.sql.exec('DELETE FROM tel WHERE ep=?', ep) }
+      if (r.status === 404 || r.status === 410) this.oublie(ep);
       else if (!r.ok) console.error('envoi', r.status, (await r.text()).slice(0, 200));
       return r.status;
     } catch (e) { console.error('envoi', String(e)); return 0 }
