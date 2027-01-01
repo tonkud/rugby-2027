@@ -15,6 +15,28 @@ def chaines(ou, l):
     if not isinstance(l, list) or not l: E.append(f'{ou} : tv doit être une liste non vide'); return
     for x in l:
         if not isinstance(x, str) or not TV.fullmatch(x): E.append(f'{ou} : chaîne inconnue {x!r}')
+ENT, PCT, SUR = ('es', 'tr', 'pe', 'dr', 'me', 'fr', 'df', 'bp', 'pc', 'cj', 'cr'), ('po', 'oc', 'pl'), ('ml', 'to')
+def stats(o, m):
+    """Statistiques d'un match : chaque valeur est [domicile, extérieur]."""
+    s = m['st']
+    if not isinstance(s, dict) or 'hs' not in m: E.append(f'{o} : statistiques sans score, ou mal formées'); return
+    for k, v in s.items():
+        if k == 'src':
+            if not isinstance(v, dict) or not str(v.get('u', '')).startswith('https://') or not v.get('n'): E.append(f'{o} : source des statistiques invalide')
+            continue
+        if k not in (*ENT, *PCT, *SUR, 'mt'): E.append(f'{o} : statistique inconnue {k!r}'); continue
+        if not isinstance(v, list) or len(v) != 2: E.append(f'{o} : {k} doit être [domicile, extérieur]'); continue
+        if k in SUR:
+            for x in v:
+                g = re.fullmatch(r'(\d+)/(\d+)', str(x))
+                if not g or int(g[1]) > int(g[2]): E.append(f'{o} : {k} invalide {x!r}, attendu « 11/12 »')
+        elif not all(ent(x) and x >= 0 for x in v) or k in PCT and max(v) > 100: E.append(f'{o} : {k} invalide {v}')
+        elif k in ('po', 'oc') and not 99 <= sum(v) <= 101: E.append(f'{o} : {k} ne fait pas 100 % {v}')
+    if 'src' not in s: E.append(f'{o} : source des statistiques manquante')
+    if E or not all(k in s for k in ('es', 'tr', 'pe')): return
+    for i, t in enumerate(('hs', 'as')):                     # un essai de pénalité vaut 7 points, sans transformation comptée
+        e = m[t] - (5 * s['es'][i] + 2 * s['tr'][i] + 3 * s['pe'][i] + 3 * s.get('dr', [0, 0])[i])
+        if e < 0 or e % 2 or e // 2 > s['es'][i] - s['tr'][i]: E.append(f"{o} : essais, transformations et pénalités ne donnent pas {m[t]} points ({m['h'] if i == 0 else m['a']})")
 def controle(d, old):
     if set(d.get('comps', {})) != set(COMPS): E.append(f"compétitions : {sorted(d.get('comps', {}))}"); return
     for c, v in d['comps'].items():
@@ -37,6 +59,9 @@ def controle(d, old):
             if 'hs' in m and not all(ent(m.get(k)) and 0 <= m[k] <= 200 for k in ('hs', 'as')): E.append(f"{o} : score invalide {m.get('hs')!r} – {m.get('as')!r}")
             if 'hs' in m and (t := date(m.get('t'), '%Y-%m-%dT%H:%MZ')) and t > datetime.datetime.utcnow(): E.append(f'{o} : score avant le coup d’envoi')
             chaines(o, m.get('tv'))
+            if 'st' in m: stats(o, m)
+        for x in v.get('h2h') or []:
+            if not date(x.get('d'), '%Y-%m-%d') or not x.get('h') or not x.get('a') or not x.get('c') or not ent(x.get('hs')) or not ent(x.get('as')): E.append(f'{c}, historique : ligne invalide {x}')
         for t in v['tables']:
             if not t.get('name') or not t.get('rows'): E.append(f'{c} : tableau vide'); continue
             for r in t['rows']:
@@ -59,9 +84,11 @@ def controle(d, old):
             n = d['comps'][c]['matches'].get(i)
             if m.get('h') and not n: E.append(f"{c}/{i} : {m['h']} – {m['a']} a disparu")
             elif 'hs' in m and 'hs' not in n: E.append(f'{c}/{i} : le score a disparu')
+            elif 'st' in m and 'st' not in n: E.append(f'{c}/{i} : les statistiques ont disparu')
             elif 'hs' in m and (m['hs'], m['as']) != (n['hs'], n['as']): A.append(f"{c}/{i} : score changé, {m['hs']} – {m['as']} devient {n['hs']} – {n['as']}")
         for t, u in zip(v['tables'], d['comps'][c]['tables']):
             if len(u['rows']) != len(t['rows']): E.append(f"{c}, {t['name']} : {len(t['rows'])} lignes avant, {len(u['rows'])} maintenant")
+        if len(d['comps'][c].get('h2h') or []) < len(v.get('h2h') or []): E.append(f'{c} : l’historique a perdu des matchs')
         if len(d['comps'][c]['tables']) < len(v['tables']): E.append(f'{c} : un classement a disparu')
     if x := equipes(d) - equipes(old): E.append(f'noms d’équipes inconnus : {sorted(x)}')
     if len(P) < len(old['bleus']['players']): E.append('équipe de France : des joueurs ont disparu')
