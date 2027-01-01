@@ -211,7 +211,7 @@ function hero(){
   $('now').style.left=pos(now)+'%';
 }
 const cur=()=>{const h=location.hash.slice(1);return h==='equipes'||h==='bleus'||comps.some(c=>c.id===h)?h:'planning'};
-function tabs(){const v=cur();$('tabs').innerHTML=[['planning','Planning'],['equipes','Par équipe'],['bleus','Équipe de France'],...comps.map(c=>[c.id,c.short])].map(([i,n])=>`<a href="#${esc(i)}"${i===v?' aria-current="page"':''}>${esc(n)}</a>`).join('')}
+function tabs(){const v=cur();$('tabs').innerHTML=[['planning','Planning'],['bleus','Équipe de France'],...comps.map(c=>[c.id,c.short]),['equipes','Par équipe']].map(([i,n])=>`<a href="#${esc(i)}"${i===v?' aria-current="page"':''}>${esc(n)}</a>`).join('')}
 function view(){
   const v=cur(),now=Date.now(),L=all().sort((a,b)=>at(a)-at(b));
   $('cal').hidden=v!=='planning';
