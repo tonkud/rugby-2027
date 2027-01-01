@@ -8,7 +8,7 @@ def applique():
         nonlocal s
         assert s.count(a)==1,(s.count(a),a[:90]); s=s.replace(a,b)
     r('return `<div class="m"${lf}>${m.h?','return `<div class="m${cloche(m)?\' mb1\':\'\'}"${lf}>${m.h?')
-    r("${info.length?`<small>${esc(info.join(' · '))}${fi?' · <u>Fiche</u>':''}</small>`:''}${chaines(m)}</div>`}","${info.length?`<small>${esc(info.join(' · '))}${fi?' · <u>Fiche</u>':''}</small>`:''}${cloche(m)}${chaines(m)}</div>`}")
+    r("${info.length?`<small>${esc(info.join(' · '))}</small>`:''}${chaines(m)}</div>`}","${info.length?`<small>${esc(info.join(' · '))}</small>`:''}${cloche(m)}${chaines(m)}</div>`}")
     r("const played=m=>","""const ALERTES='%s';
 // Cloche : affiche connue et match dans plus d'une heure. Sans horaire, elle se cale dessus dès qu'il est annoncé.
 const mes=new Set();
