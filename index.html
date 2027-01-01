@@ -39,7 +39,7 @@ p{margin:0}a{color:inherit}
 <style>
 header{background:var(--g1);color:var(--chalk);padding-block:12px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px}.top h1{font-size:clamp(25px,3.4vw,32px)}.top p{flex:1 1 260px;font-size:14px;line-height:1.35}
-@media(max-width:600px){.top{gap:6px 10px;justify-content:space-between}.top h1{font-size:clamp(23px,6.6vw,28px)}#go{width:96px;line-height:1.15}main h2{font-size:23px}#cal #calh{font-size:19px}#next .vs{font-size:clamp(18px,5.3vw,21px)}#go{font-size:13px!important;padding:0 9px!important}.top p{flex-basis:100%;font-size:13px}}
+@media(max-width:600px){.top{gap:6px 10px;justify-content:space-between}.top h1{font-size:clamp(23px,6.6vw,28px)}main h2{font-size:23px}#cal #calh{font-size:19px}#next .vs{font-size:clamp(18px,5.3vw,21px)}#go{font-size:13px!important;padding:5px 9px!important;max-width:96px}.top p{flex-basis:100%;font-size:13px}}
 .next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px 48px;margin-block:0 26px}
 .next p{font-size:15px}
 .next .vs{font:700 clamp(21px,3vw,29px)/1.2 "Hanken Grotesk",sans-serif;margin-block:4px 6px}
@@ -57,8 +57,8 @@ header{background:var(--g1);color:var(--chalk);padding-block:12px}
 #now{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--sun);pointer-events:none;z-index:2}
 #now::after{content:"";position:absolute;left:-9px;bottom:-9px;width:16px;height:11px;border-radius:50%;background:var(--sun);transform:rotate(-25deg)}
 .key{font-size:14px;margin-top:16px}
-#go{font:600 16px "Hanken Grotesk",sans-serif;min-height:46px;padding:0 20px;border:0;background:var(--sun);color:#10211a;cursor:pointer}
-#go:hover{background:#ffe873}#go:disabled{background:#f6f9f033;color:var(--chalk);cursor:default}
+#go{position:relative;font:600 15px/1.2 "Hanken Grotesk",sans-serif;padding:7px 12px;border:0;background:#cfe5c3;color:#10211a;cursor:pointer}#go::after{content:"";position:absolute;inset:-7px -4px}
+#go:hover{background:#e2f0da}#go:disabled{background:#f6f9f033;color:var(--chalk);cursor:default}
 #go:focus-visible{outline-color:var(--chalk)}
 </style>
 <header><div class="in top">
