@@ -333,7 +333,7 @@ function stat(){
   if(run&&status&&key()!==run.prev){run=null;msg='';store.set('rugby-run','')}
   if(run&&Date.now()-run.at>WAIT){run=null;store.set('rugby-run','');msg='Pas de réponse après 12 minutes. Réessayez, ou demandez à Claude de vérifier la tâche.'}
   const b=$('go');b.hidden=!mcp;b.disabled=!!run;b.textContent=run?'Mise à jour en cours…':'Tout mettre à jour';
-  const t=run?'Claude cherche les scores. Cela prend d’une à quelques minutes, la page changera toute seule.':msg||(d?`Dernière vérification le ${fS.format(d).replace(/^1 /,"1er ")} à ${fH.format(d)}. ${status.text||''}`:'');
+  const t=run?'Claude cherche les scores. Cela prend d’une à quelques minutes, la page changera toute seule.':msg||(d?`Mise à jour le ${fS.format(d).replace(/^1 /,"1er ")} à ${fH.format(d)}`:'');
   if($('stat').textContent!==t)$('stat').textContent=t;
   clearTimeout(tick);if(run)tick=setTimeout(stat,15000)}
 function fail(t){if(!comps.length){failed=true;$('next').innerHTML=`<p>${t}</p>`}}
