@@ -55,7 +55,8 @@ export class Hub extends DurableObject {
       const r = await fetch(this.env.DATA_URL, { cf: { cacheTtl: 60 } }); if (!r.ok) throw Error(r.status);
       const j = await r.json(), L = {};
       for (const [c, d] of Object.entries(j.comps)) for (const [id, m] of Object.entries(d.matches || {}))
-        if (m.t && m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t))) L[id] = { t: m.t, at: Date.parse(m.t), h: m.h, a: m.a, v: m.v || '', c, n: d.short, tv: m.tv || d.tv };
+        // Sans horaire (t absent), at reste vide : la cloche est gardée et l'alerte attend que t soit connu. jour sert à refuser un match passé.
+        if (m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t || m.d + 'T12:00:00Z'))) L[id] = { t: m.t, at: m.t ? Date.parse(m.t) : null, jour: Date.parse(m.t || m.d + 'T12:00:00Z'), h: m.h, a: m.a, v: m.v || '', c, n: d.short, tv: m.tv || d.tv };
       this.data = L; this.lu = Date.now();
     } catch (e) { console.error('données', String(e)); if (!this.data) throw e }
     return this.data;
@@ -81,7 +82,7 @@ export class Hub extends DurableObject {
       }
       const m = (await this.matchs())[id];
       if (!m) return R({ erreur: 'match inconnu' }, 404);
-      if (m.at - Date.now() < AVANT * MIN) return R({ erreur: 'trop tard' }, 409);
+      if (m.jour - Date.now() < AVANT * MIN) return R({ erreur: 'trop tard' }, 409);
       if (un64(s.keys?.p256dh || '').length !== 65 || un64(s.keys?.auth || '').length !== 16) return R({ erreur: 'clés invalides' }, 400);
       if (!connu && this.sql.exec('SELECT COUNT(*) n FROM tel').one().n >= MAX_TEL || this.liste(ep).length >= MAX_MATCHS) return R({ erreur: 'complet' }, 429);
       this.sql.exec('INSERT INTO tel(ep,p,a,vu) VALUES(?,?,?,?) ON CONFLICT(ep) DO UPDATE SET p=excluded.p,a=excluded.a,vu=excluded.vu', ep, s.keys.p256dh, s.keys.auth, Date.now());
@@ -103,7 +104,7 @@ export class Hub extends DurableObject {
     const ids = this.sql.exec('SELECT DISTINCT m FROM cloche').toArray().map(r => r.m); if (!ids.length) return 0;
     const L = await this.matchs(), now = Date.now(); let n = 0;
     for (const id of ids) {
-      const m = L[id]; if (!m) continue;
+      const m = L[id]; if (!m || !m.at) continue;
       const reste = (m.at - now) / MIN; if (reste > AVANT + .5 || reste < TROP_TARD) continue;
       const min = Math.round(reste), h = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.at);
       const msg = { titre: `🏉 ${m.h} – ${m.a}`, texte: `Coup d’envoi à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}.${this.tele(m.tv)}`, tag: id, onglet: m.c };

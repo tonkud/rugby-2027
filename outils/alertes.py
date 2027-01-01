@@ -10,9 +10,9 @@ def applique():
     r('return `<div class="m"${lf}>${m.h?','return `<div class="m${cloche(m)?\' mb1\':\'\'}"${lf}>${m.h?')
     r("${info.length?`<small>${esc(info.join(' · '))}${fi?' · <u>Fiche</u>':''}</small>`:''}${chaines(m)}</div>`}","${info.length?`<small>${esc(info.join(' · '))}${fi?' · <u>Fiche</u>':''}</small>`:''}${cloche(m)}${chaines(m)}</div>`}")
     r("const played=m=>","""const ALERTES='%s';
-// Cloche : seulement si l'horaire est connu et que le match commence dans plus d'une heure.
+// Cloche : affiche connue et match dans plus d'une heure. Sans horaire, elle se cale dessus dès qu'il est annoncé.
 const mes=new Set();
-const cloche=m=>{if(!m.t||!m.h||played(m)||at(m)-Date.now()<61*6e4)return'';const on=mes.has(m.id);return`<button type="button" class="bell" data-bell="${esc(m.id)}" aria-pressed="${on}" aria-label="Me prévenir une heure avant ${esc(m.h)} – ${esc(m.a)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.4 16.6h15.2L18 13.2V9a6 6 0 0 0-6-6Z"/><path class="bt" d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg></button>`};
+const cloche=m=>{if(!m.h||!m.a||played(m)||at(m)-Date.now()<61*6e4)return'';const on=mes.has(m.id);return`<button type="button" class="bell" data-bell="${esc(m.id)}" aria-pressed="${on}" aria-label="Me prévenir une heure avant ${esc(m.h)} – ${esc(m.a)}${m.t?'':', horaire à venir'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.4 16.6h15.2L18 13.2V9a6 6 0 0 0-6-6Z"/><path class="bt" d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg></button>`};
 const played=m=>"""%ALERTES)
     r('<p id="fam">','<p id="alp" hidden><span id="alt"></span> <button type="button" id="alb" class="lk">Recevoir une alerte d’essai</button></p>\n<p id="fam">')
     r('</style>\n</head>',""".m{position:relative}.m.mb1{grid-template-rows:auto auto}.mb1 .tv{margin-top:9px}.m.mb1 small{padding-inline:40px}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}.bell{position:absolute;grid-column:1/-1;grid-row:1/2;right:-8px;bottom:-9px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}.m:has(small) .bell{grid-row:2/3}.bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.bell[aria-pressed=true]{color:light-dark(#17693f,var(--sun))}.bell[aria-pressed=true] path{fill:currentColor}.bell[aria-pressed=true] .bt{fill:none}.bell:disabled{opacity:.45}.bell:focus-visible{outline:3px solid var(--sun);outline-offset:-6px}</style>\\n</head>""".replace('\\n','\n'))
@@ -33,7 +33,7 @@ async function bascule(b){const id=b.dataset.bell,on=!mes.has(id);
   if(on){const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
     if(p!=='granted')return say('Les notifications sont bloquées. Autorisez-les dans Réglages, Notifications, Rugby 2027.')}
   b.disabled=true;
-  try{const s=(on?await abonne():await abo());if(!s)return fixe([]);fixe((await api('/cloche',{tel:s.toJSON(),match:id,on})).matchs);say('')}
+  try{const s=(on?await abonne():await abo());if(!s)return fixe([]);fixe((await api('/cloche',{tel:s.toJSON(),match:id,on})).matchs);say(on&&comps.some(c=>c.list.some(m=>m.id===id&&!m.t))?'C’est noté. L’alerte se calera sur l’horaire dès qu’il sera annoncé.':'')}
   catch(e){say(e?.code===409?'Ce match commence dans moins d’une heure.':'L’alerte n’a pas pu être enregistrée. Vérifiez votre connexion, puis réessayez.')}
   finally{b.disabled=false}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bell]');if(b)bascule(b)});
