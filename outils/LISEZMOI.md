@@ -1,0 +1,29 @@
+# Outils de l'app Rugby 2027
+
+L'app est fabriquée à partir de la page Claude « Saison rugby 2027 », qui reste la référence. On modifie la page, puis on reconstruit l'app.
+
+## Reconstruire l'app
+
+1. Récupérer le fichier `index.html` de la page Claude.
+2. `outils/construire.sh index.html` (il faut Python 3 et Pillow).
+3. Copier le contenu de `site/` à la racine du dépôt, **sauf `data.json`**, tenu à jour par la tâche automatique.
+
+## Fichiers
+
+- `public.py` : page Claude vers version en lecture seule, qui garde la dernière bonne version des données sur le téléphone.
+- `site.py` : réglages iPhone, polices, icône, code famille.
+- `alertes.py`, `alertes-url.txt` : cloches et adresse du service d'alertes (code du service dans `worker/`).
+- `photos.py` : chiffre les photos et les écussons dans `photos.enc`.
+- `verifie.py` : contrôle `data.json` avant chaque envoi. `python3 outils/verifie.py data.json` doit répondre OK.
+- `tests/` : essais automatiques (Playwright), à lancer depuis le dossier de travail.
+
+## Photos
+
+Ni le code famille ni les images d'origine ne sont ici. Pour ajouter une photo, il faut recréer dans le dossier de travail :
+
+- `img/` avec les images de la page Claude, et `img/index.json` : `{"slug": "slug.jpg", …}` ;
+- `code.json` : `{"code": "<les six mots>", "salt": "<sel>"}`. Le sel se lit dans `photos.enc`, octets 4 à 19, en hexadécimal. Garder le même sel évite à chacun de ressaisir le code.
+
+## À la racine
+
+`sw.js` ouvre l'app sans réseau et affiche les alertes. Pour forcer l'effacement des fichiers gardés sur les téléphones, changer `rugby-1` en `rugby-2`.
