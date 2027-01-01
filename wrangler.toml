@@ -1,6 +1,6 @@
 # Service d'alertes de l'app Rugby 2027 (Cloudflare Workers, offre gratuite).
 name = "rugby-alertes"
-main = "src/index.js"
+main = "worker/src/index.js"
 compatibility_date = "2026-11-01"
 
 [triggers]
