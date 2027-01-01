@@ -16,8 +16,9 @@
 @font-face{font-family:'Saira';font-weight:600;font-display:swap;src:url(saira-600.woff2) format('woff2')}
 @font-face{font-family:'Saira Condensed';font-weight:600;font-display:swap;src:url(saira-condensed-600.woff2) format('woff2')}
 @font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(saira-condensed-700.woff2) format('woff2')}
-/* Plein écran sur iPhone : le vert passe sous l'heure, les onglets s'arrêtent juste dessous. */
-:root{--top:env(safe-area-inset-top,0px)}
+/* Plein écran sur iPhone : le vert passe sous l'heure. iOS 26 floute environ 40 % de plus que la zone
+   réservée : titre et onglets commencent donc après. Vaut 0 dans un navigateur ordinaire. */
+:root{--top:calc(env(safe-area-inset-top,0px)*1.45)}
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:var(--g1);z-index:9}
 body>header{padding-top:var(--top)}body>nav{top:var(--top)!important}#prev{scroll-margin-top:calc(52px + var(--top))!important}footer{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important}
 </style>
