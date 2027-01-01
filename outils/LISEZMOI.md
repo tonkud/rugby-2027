@@ -15,6 +15,7 @@ L'app est fabriquée à partir de la page Claude « Saison rugby 2027 », qui re
 - `alertes.py`, `alertes-url.txt` : cloches et adresse du service d'alertes (code du service dans `worker/`).
 - `photos.py` : chiffre les photos et les écussons dans `photos.enc`.
 - `verifie.py` : contrôle `data.json` avant chaque envoi. `python3 outils/verifie.py data.json` doit répondre OK.
+- `historique-six-nations.py`, `historique-coupe-du-monde.py`, `statistiques-six-nations-2026.py` : données des fiches de match, avec leurs contrôles.
 - `tests/` : essais automatiques (Playwright), à lancer depuis le dossier de travail.
 
 ## Photos

@@ -13,3 +13,5 @@ t('chaine',lambda d:M(d,'six','six03').update(tv=['M6'])); t('chaine ok',lambda 
 ST=dict(mt=[24,27],es=[7,6],tr=[4,5],pe=[1,2],dr=[0,0],po=[50,50],oc=[56,44],me=[419,323],pl=[84,89],ml=['2/3','4/7'],to=['12/12','11/11'],pc=[11,11],cj=[1,1],cr=[0,0],src=dict(n='ESPN',u='https://www.espn.co.uk/x'))
 def S(**k): return lambda d:M(d,'six','six06').update(t='2026-12-20T15:10Z',hs=46,st={**ST,**k},**{'as':48})
 t('stats ok (essai de penalite)',S()); t('possession',S(po=[60,50])); t('points faux',S(pe=[2,2])); t('inverse',S(es=[6,7],tr=[5,4],pe=[2,1])); t('cle inconnue',S(xx=[1,2])); t('touche',S(to=['13/12','1/1'])); t('sans score',lambda d:M(d,'six','six06').update(st=ST)); t('historique perdu',lambda d:d['comps']['six'].pop('h2h'))
+
+t('hx ok',lambda d:M(d,'cdm','cdm39').update(h='France',a='Irlande',hx=[dict(d='2024-02-02',h='France',hs=17,a='Irlande',**{'as':38},c='Six Nations')])); t('hx faux',lambda d:M(d,'cdm','cdm39').update(hx=[['2024-02-02','France',17]])); t('stats cdm',lambda d:M(d,'cdm','cdm04').update(t='2026-12-20T15:10Z',hs=46,st=ST,**{'as':48}))

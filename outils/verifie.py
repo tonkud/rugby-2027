@@ -60,8 +60,8 @@ def controle(d, old):
             if 'hs' in m and (t := date(m.get('t'), '%Y-%m-%dT%H:%MZ')) and t > datetime.datetime.utcnow(): E.append(f'{o} : score avant le coup d’envoi')
             chaines(o, m.get('tv'))
             if 'st' in m: stats(o, m)
-        for x in v.get('h2h') or []:
-            if not date(x.get('d'), '%Y-%m-%d') or not x.get('h') or not x.get('a') or not x.get('c') or not ent(x.get('hs')) or not ent(x.get('as')): E.append(f'{c}, historique : ligne invalide {x}')
+        for x in [*(v.get('h2h') or []), *(x for m in v['matches'].values() for x in m.get('hx') or [])]:
+            if not isinstance(x, dict) or not date(x.get('d'), '%Y-%m-%d') or not x.get('h') or not x.get('a') or not x.get('c') or not ent(x.get('hs')) or not ent(x.get('as')): E.append(f'{c}, historique : ligne invalide {x}')
         for t in v['tables']:
             if not t.get('name') or not t.get('rows'): E.append(f'{c} : tableau vide'); continue
             for r in t['rows']:
