@@ -33,7 +33,7 @@ p{margin:0}a{color:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>#code form{padding:22px 20px 20px}#code p{margin-top:8px}#code label{display:block;margin-top:16px;font-weight:600}#code textarea{width:100%;margin-top:6px;padding:10px 12px;font:600 18px/1.4 "Hanken Grotesk",sans-serif;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);resize:none}#code .act{padding:16px 0 0}#codem{min-height:1.5em;font-weight:600}#codeo{background:var(--ink)!important;color:var(--bg)!important}#codeo:disabled{opacity:.6}</style>
+<style>#code form{padding:22px 20px 20px}#code p{margin-top:8px}#code label{display:block;margin-top:16px;font-weight:600}#code textarea{width:100%;margin-top:6px;padding:10px 12px;font:600 18px/1.4 "Hanken Grotesk",sans-serif;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);resize:none}#code .act{padding:16px 0 0}#codem{min-height:1.5em;font-weight:600}#codeo{background:var(--ink)!important;color:var(--bg)!important}#codeo:disabled{opacity:.6}.m{position:relative}.m.mb1 small{padding-inline:40px}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}.bell{position:absolute;right:-8px;bottom:0;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}.bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.bell[aria-pressed=true]{color:light-dark(#17693f,var(--sun))}.bell[aria-pressed=true] path{fill:currentColor}.bell[aria-pressed=true] .bt{fill:none}.bell:disabled{opacity:.45}.bell:focus-visible{outline:3px solid var(--sun);outline-offset:-6px}</style>
 </head>
 <body>
 <style>
@@ -145,6 +145,7 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin:0;paddi
 <footer><div class="in">
 <p>Les scores et les classements sont relevés par Claude dans la presse et sur les sites officiels, les vendredis, samedis, dimanches et lundis à 23h37. Ce n’est pas du direct : un score manquant apparaît « en attente ».</p>
 <p>Tous les horaires sont à l’heure de Paris.</p>
+<p id="alp" hidden><span id="alt"></span> <button type="button" id="alb" class="lk">Recevoir une alerte d’essai</button></p>
 <p id="fam"><span id="famt">Photos des joueurs et écussons : réservés aux proches.</span> <button type="button" id="famb" class="lk">Entrer le code</button></p>
 </div></footer>
 
@@ -159,6 +160,10 @@ let bl=null,db=null,assets=null,photos={},busy={},forP='',bm='',sort='pos',comps
 const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 let team=store.get('rugby-team')||'France';
 const at=m=>Date.parse(m.t||m.d+'T12:00:00Z'),end=m=>m.t?at(m)+2*H:Date.parse((m.d2||m.d)+'T22:00:00Z');
+const ALERTES='https://rugby-alertes.tonkud.workers.dev';
+// Cloche : seulement si l'horaire est connu et que le match commence dans plus d'une heure.
+const mes=new Set();
+const cloche=m=>{if(!m.t||!m.h||played(m)||at(m)-Date.now()<61*6e4)return'';const on=mes.has(m.id);return`<button type="button" class="bell" data-bell="${esc(m.id)}" aria-pressed="${on}" aria-label="Me prévenir une heure avant ${esc(m.h)} – ${esc(m.a)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v4.2L4.4 16.6h15.2L18 13.2V9a6 6 0 0 0-6-6Z"/><path class="bt" d="M9.8 19.4a2.3 2.3 0 0 0 4.4 0"/></svg></button>`};
 const played=m=>Number.isFinite(m.hs)&&Number.isFinite(m.as);
 const all=()=>comps.flatMap(c=>c.list);
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -191,7 +196,7 @@ function row(m,showComp){
   if(m.v)info.push(m.v);
   if(m.pv&&!played(m))info.push('à confirmer');else if(!m.t&&m.h&&!played(m))info.push('horaire à venir');
   if(m.n)info.push(m.n);
-  return `<div class="m">${m.h?`<div class="h">${nm(m.h)}</div><div class="s${t}">${s}</div><div class="a">${nm(m.a)}</div>`:`<div class="x">${esc(m.x)}</div>`}${info.length?`<small>${esc(info.join(' · '))}</small>`:''}</div>`}
+  return `<div class="m${cloche(m)?' mb1':''}">${m.h?`<div class="h">${nm(m.h)}</div><div class="s${t}">${s}</div><div class="a">${nm(m.a)}</div>`:`<div class="x">${esc(m.x)}</div>`}${info.length?`<small>${esc(info.join(' · '))}</small>`:''}${cloche(m)}</div>`}
 function byDay(list,showComp){let k='',o='';for(const m of list){const d=m.d2?m.d+m.d2:fK.format(at(m));if(d!==k){k=d;o+=`<h3 class="day">${esc(day(m))}</h3>`}o+=row(m,showComp)}return o||'<p class="empty">Aucun match pour l’instant.</p>'}
 function table(t,q){return `<section><h3>${esc(t.name)}</h3><table><thead><tr><th>#</th><th>Équipe</th><th title="Joués">J</th><th title="Gagnés">G</th><th title="Nuls">N</th><th title="Perdus">P</th><th title="Différence de points">Diff</th><th title="Points de bonus">Bon</th><th>Pts</th></tr></thead><tbody>${(t.rows||[]).map((r,i)=>{const d=r.pf-r.pa;return `<tr${q===i+1?' class="q"':''}${CLUB[r.t]?` data-club="${esc(r.t)}"`:''}><td>${i+1}</td><td>${nm(r.t,1)}</td>${[r.j,r.g,r.n,r.p,d>0?'+'+d:d<0?'−'+-d:0,r.b,r.pts].map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></section>`}
 function until(m){const n=Math.round((Date.parse(fK.format(at(m)))-Date.parse(fK.format(Date.now())))/DAY);return n<=0?'aujourd’hui':n===1?'demain':'dans '+n+' jours'}
@@ -389,7 +394,38 @@ $('codef').addEventListener('submit',async e=>{e.preventDefault();const b=$('cod
   catch(x){$('codem').textContent=x?.code==='bad'?'Ce code ne correspond pas. Vérifiez les six mots.':'Les photos ne se chargent pas. Vérifiez votre connexion, puis réessayez.'}
   b.disabled=false});
 {const k=store.get('rugby-cle');if(k)unlock(unhex(k)).catch(x=>{if(x?.code==='bad')store.set('rugby-cle','')})}
-load().catch(()=>{clearTimeout(timer);fail('Les matchs ne se chargent pas. Vérifiez votre connexion, puis rouvrez la page.')});
+// Alertes : l'iPhone donne une adresse d'envoi ; le service la garde avec les matchs cochés.
+let cleS=null;const alOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+const api=async(p,b)=>{const r=await fetch(ALERTES+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)}:undefined),j=await r.json().catch(()=>({}));if(!r.ok)throw{code:r.status,texte:j.erreur};return j};
+const abo=async()=>alOK()?(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription():null;
+function peint(){document.querySelectorAll('[data-bell]').forEach(b=>b.setAttribute('aria-pressed',mes.has(b.dataset.bell)));
+  const n=comps.length?[...mes].filter(id=>comps.some(c=>c.list.some(m=>m.id===id&&cloche(m)))).length:mes.size;$('alp').hidden=!n;$('alt').textContent=n>1?`Alertes activées pour ${n} matchs, une heure avant.`:'Alerte activée pour un match, une heure avant.'}
+const fixe=l=>{mes.clear();l.forEach(x=>mes.add(x));store.set('rugby-cloches',JSON.stringify([...mes]));peint()};
+const prendsCle=async()=>cleS||(cleS=(await api('/cle')).cle);
+async function abonne(){
+  const k=await prendsCle(),reg=await navigator.serviceWorker.ready,u=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));let s=await reg.pushManager.getSubscription();
+  if(s&&s.options?.applicationServerKey&&hex(s.options.applicationServerKey)!==hex(u)){await s.unsubscribe();s=null}
+  return s||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u})}
+async function bascule(b){const id=b.dataset.bell,on=!mes.has(id);
+  if(!alOK())return say(/iPhone|iPad/.test(navigator.userAgent)?'Les alertes marchent dans l’app de l’écran d’accueil : dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».':'Ce navigateur ne permet pas les alertes.');
+  if(on){const p=Notification.permission==='default'?await Notification.requestPermission():Notification.permission;
+    if(p!=='granted')return say('Les notifications sont bloquées. Autorisez-les dans Réglages, Notifications, Rugby 2027.')}
+  b.disabled=true;
+  try{const s=(on?await abonne():await abo());if(!s)return fixe([]);fixe((await api('/cloche',{tel:s.toJSON(),match:id,on})).matchs);say('')}
+  catch(e){say(e?.code===409?'Ce match commence dans moins d’une heure.':'L’alerte n’a pas pu être enregistrée. Vérifiez votre connexion, puis réessayez.')}
+  finally{b.disabled=false}}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bell]');if(b)bascule(b)});
+$('alb').addEventListener('click',async()=>{const b=$('alb');b.disabled=true;
+  try{const s=await abo(),r=s&&await api('/essai',{tel:s.toJSON()});say(r?.ok?'Alerte d’essai envoyée. Elle arrive dans quelques secondes.':'L’alerte d’essai n’est pas partie. Réessayez dans un moment.')}
+  catch(e){say(e?.code===429?'Patientez 20 secondes entre deux essais.':'L’alerte d’essai n’est pas partie. Vérifiez votre connexion.')}
+  b.disabled=false});
+if(alOK()){try{JSON.parse(store.get('rugby-cloches')||'[]').forEach(x=>mes.add(x))}catch{}
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.onglet&&comps.some(c=>c.id===e.data.onglet))location.hash=e.data.onglet});
+  prendsCle().catch(()=>{});
+  // Le service fait foi : on resynchronise les cloches à l'ouverture.
+  abo().then(async s=>{if(!s)return mes.size&&fixe([]);fixe((await api('/mes-cloches',{tel:s.toJSON()})).matchs)}).catch(()=>{})}
+load().then(peint).catch(()=>{clearTimeout(timer);fail('Les matchs ne se chargent pas. Vérifiez votre connexion, puis rouvrez la page.')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-got>300000)load().catch(()=>{})});
 setInterval(()=>{if(comps.length&&document.activeElement?.tagName!=='SELECT')render()},300000);
 }
