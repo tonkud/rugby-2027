@@ -1,0 +1,19 @@
+# Service d'alertes de l'app Rugby 2027 (Cloudflare Workers, offre gratuite).
+name = "rugby-alertes"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+DATA_URL = "https://tonkud.github.io/rugby-2027/data.json"
+SITE = "https://tonkud.github.io"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
