@@ -14,6 +14,7 @@ for fam,d,ws in(('Hanken Grotesk','hanken-grotesk',(400,600,700)),):
 i=s.index('<link rel="stylesheet" href="https://fonts.googleapis'); j=s.index('\n',i)
 s=s[:i]+'''<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#17693f">
+<meta name="color-scheme" content="light">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rugby 2027">
@@ -25,6 +26,9 @@ s=s[:i]+'''<meta name="robots" content="noindex,nofollow">
 body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:var(--g1);z-index:9}
 body>header{padding-top:max(12px,var(--top))}@media(max-width:600px){body>header .top h1{font-size:clamp(28px,7.8vw,33px)}}body>nav{top:var(--top)!important}#prev{scroll-margin-top:calc(52px + var(--top))!important}footer{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important}
 </style>'''+s[j:]
+# App toujours en clair, quel que soit le réglage clair/sombre du téléphone.
+r(':root{color-scheme:light dark;',':root{color-scheme:light;')
+r(':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}\n','')
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
 r("const y=document.querySelector('header').offsetHeight;","const y=document.querySelector('header').offsetHeight-parseFloat(getComputedStyle(document.querySelector('nav')).top||0);")
 open('site/index.html','w').write(s); shutil.copy('pub/data.json','site/data.json')
