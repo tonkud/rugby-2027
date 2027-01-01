@@ -33,7 +33,7 @@ p{margin:0}a{color:inherit}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>#code form{padding:22px 20px 20px}#code p{margin-top:8px}#code label{display:block;margin-top:16px;font-weight:600}#code textarea{width:100%;margin-top:6px;padding:10px 12px;font:600 18px/1.4 "Hanken Grotesk",sans-serif;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);resize:none}#code .act{padding:16px 0 0}#codem{min-height:1.5em;font-weight:600}#codeo{background:var(--ink)!important;color:var(--bg)!important}#codeo:disabled{opacity:.6}.m{position:relative}.m.mb1 small{padding-inline:40px}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}.bell{position:absolute;right:-8px;bottom:0;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}.bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.bell[aria-pressed=true]{color:light-dark(#17693f,var(--sun))}.bell[aria-pressed=true] path{fill:currentColor}.bell[aria-pressed=true] .bt{fill:none}.bell:disabled{opacity:.45}.bell:focus-visible{outline:3px solid var(--sun);outline-offset:-6px}</style>
+<style>#code form{padding:22px 20px 20px}#code p{margin-top:8px}#code label{display:block;margin-top:16px;font-weight:600}#code textarea{width:100%;margin-top:6px;padding:10px 12px;font:600 18px/1.4 "Hanken Grotesk",sans-serif;border:2px solid var(--ink);border-radius:0;background:var(--bg);color:var(--ink);resize:none}#code .act{padding:16px 0 0}#codem{min-height:1.5em;font-weight:600}#codeo{background:var(--ink)!important;color:var(--bg)!important}#codeo:disabled{opacity:.6}.m{position:relative}.m.mb1{grid-template-rows:auto auto}.mb1 .tv{margin-top:9px}.m.mb1 small{padding-inline:40px}#toast{bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}.bell{position:absolute;grid-column:1/-1;grid-row:1/2;right:-8px;bottom:-9px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--soft);cursor:pointer}.m:has(small) .bell{grid-row:2/3}.bell svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.bell[aria-pressed=true]{color:light-dark(#17693f,var(--sun))}.bell[aria-pressed=true] path{fill:currentColor}.bell[aria-pressed=true] .bt{fill:none}.bell:disabled{opacity:.45}.bell:focus-visible{outline:3px solid var(--sun);outline-offset:-6px}</style>
 </head>
 <body>
 <style>
@@ -92,6 +92,8 @@ h3 .tm{display:inline;white-space:nowrap}h3 .tm .fl{display:inline-block;vertica
 .lk{display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:inherit;font:600 15px "Hanken Grotesk",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.lk:hover{text-decoration-thickness:2px}
 #prev{margin-top:48px;padding-top:28px;border-top:3px solid var(--ink);scroll-margin-top:52px;outline:0}.win{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin-top:8px;font-weight:600}.win .tm+span{font-weight:400}
 .cb img{background:#fff;padding:2px;border-radius:3px}.mb .cb img{padding:1px;border-radius:2px}
+.tv{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:7px}.ch{position:relative;min-height:30px;padding:3px 9px;border:1px solid var(--line);background:none;color:var(--soft);font:400 13px/1.2 "Hanken Grotesk",sans-serif;cursor:pointer}.ch::after{content:"";position:absolute;inset:-7px -3px}.ch b{font-weight:600;color:var(--ink)}.ch.g{border-color:currentColor;color:light-dark(#17693f,#7fd3a4)}.ch:hover,.ch[aria-expanded=true]{background:var(--fav)}.tv p{flex:1 0 100%;text-align:center;font-size:14px;line-height:1.4;color:var(--soft)}.tv p a{display:inline-block;padding-block:6px;color:var(--ink);font-weight:600}
+.fi{display:flex;margin-top:12px}.fi button{min-height:44px;padding:0 14px;border:2px solid var(--ink);background:none;color:inherit;font:600 15px "Hanken Grotesk",sans-serif;cursor:pointer}.fi button+button{border-left:0}.fi button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 html,body{overflow-x:clip}#cal,#main{touch-action:pan-y pinch-zoom}#cal.sw,#main.sw{will-change:transform}
 button.cb{cursor:pointer}button.cb:hover{outline:2px solid var(--ink);outline-offset:1px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
@@ -144,6 +146,7 @@ dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 10px;margin:0;paddi
 <style>footer{background:var(--g2);color:var(--chalk);padding-block:26px 34px;font-size:15px}footer p{max-width:72ch}footer p+p{margin-top:8px}</style>
 <footer><div class="in">
 <p>Les scores et les classements sont relevés par Claude dans la presse et sur les sites officiels, les vendredis, samedis, dimanches et lundis à 23h37. Ce n’est pas du direct : un score manquant apparaît « en attente ».</p>
+<p>Les chaînes sont celles de la France. À l’étranger, leurs directs sont souvent bloqués.</p>
 <p>Tous les horaires sont à l’heure de Paris.</p>
 <p id="alp" hidden><span id="alt"></span> <button type="button" id="alb" class="lk">Recevoir une alerte d’essai</button></p>
 <p id="fam"><span id="famt">Photos des joueurs et écussons : réservés aux proches.</span> <button type="button" id="famb" class="lk">Entrer le code</button></p>
@@ -186,6 +189,20 @@ function badge(t,edit){const F=FLAG[t],C=CLUB[t];if(F)return`<img class="fl" src
   const u=pic(cid(t)),h=busy[cid(t)]?'…':u?`<img src="${u}" alt="">`:`<i style="background:${C[1]};border-color:${C[2]};color:${C[3]};${C[2]===W?'box-shadow:0 0 0 1px var(--line)':''}">${C[0]}</i>`;
   return edit&&assets?`<button type="button" class="cb" data-crest="${esc(t)}" aria-label="Écusson de ${esc(t)}" title="Glissez ou collez l’écusson ici, ou cliquez">${h}</button>`:`<span class="cb">${h}</span>`}
 const nm=(t,edit)=>{const b=badge(t,edit);return b?`<span class="tm">${b}<span>${nm0(t)}</span></span>`:nm0(t)};
+// Télévision (France). Données : tv = liste de chaînes, sur le match, sinon sur la compétition. « ? » final : à confirmer ; « ~ » final : une partie des matchs.
+const SV={ftv:['france.tv','https://www.france.tv/',1],tf1:['TF1+','https://www.tf1.fr/',1],bein:['beIN Sports','https://www.beinsports.com/fr-fr',0],canal:['Canal+','https://www.canalplus.com/',0]};
+const TV={'France 2':['ftv','france-2/direct.html'],'France 3':['ftv','france-3/direct.html'],'France 4':['ftv','france-4/direct.html'],'France TV':['ftv','','France 2 ou France 3 : chaîne exacte pas encore annoncée.'],TF1:['tf1','tf1/direct'],TMC:['tf1','tmc/direct'],TFX:['tf1','tfx/direct'],'Groupe TF1':['tf1','','TF1, TMC ou TFX : chaîne exacte pas encore annoncée.']};
+const tv=m=>{const l=m.tv||m.c.tv;return!Array.isArray(l)||played(m)||end(m)<=Date.now()?[]:l.map(x=>{x=String(x);const k=/[?~]$/.test(x)?x.slice(-1):'',n=k?x.slice(0,-1):x,t=TV[n]||(n.startsWith('beIN Sports')?['bein','']:n.startsWith('Canal+')?['canal','']:0);if(!t)return 0;
+  const[sn,u,g]=SV[t[0]];return{n,k,g,sn,u:u+t[1],d:(k==='?'?'Diffusion à confirmer pour 2027. ':k==='~'?'Une partie des matchs seulement. ':'')+(t[2]?t[2]+' ':'')+(g?`En ligne sur ${sn}, avec un compte gratuit.`:`Réservé aux abonnés ${sn}.`)}}).filter(Boolean)};
+const libre=m=>tv(m).some(x=>x.g&&x.k!=='?');
+const prix=x=>x.k==='?'?'à confirmer':(x.g?'gratuit':'abonnement')+(x.k==='~'?', en partie':'');
+let ouv='',grat=store.get('rugby-gratuits')==='1';
+const chaines=m=>{const l=tv(m);if(!l.length)return'';const o=l.find(x=>ouv===m.id+'|'+x.n);
+  return`<div class="tv">${l.map(x=>`<button type="button" class="ch${x.g?' g':''}" data-tv="${esc(m.id+'|'+x.n)}" aria-expanded="${x===o}"><b>${esc(x.n)}</b> ${prix(x)}</button>`).join('')}${o?`<p>${esc(o.d)} <a href="${o.u}" target="_blank" rel="noopener">Ouvrir ${esc(o.sn)}</a></p>`:''}</div>`};
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-tv]');if(!b)return;const k=b.dataset.tv,[id]=k.split('|'),m=all().find(m=>m.id===id),z=b.closest('.tv'),p=z.parentElement;if(!m)return;
+  const old=ouv;ouv=old===k?'':k;z.outerHTML=chaines(m);if(old&&!old.startsWith(id+'|')){const q=document.querySelector(`[data-tv="${CSS.escape(old)}"]`),n=q&&all().find(m=>m.id===old.split('|')[0]);if(n)q.closest('.tv').outerHTML=chaines(n)}
+  [...p.querySelectorAll('[data-tv]')].find(x=>x.dataset.tv===k)?.focus({preventScroll:true})});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-grat]');if(!b)return;grat=b.dataset.grat==='1';store.set('rugby-gratuits',grat?'1':'0');view();document.querySelector(`[data-grat="${grat?1:0}"]`)?.focus({preventScroll:true})});
 function row(m,showComp){
   const now=Date.now();let s,t=' t',info=[];
   if(played(m)){s=`${m.hs} – ${m.as}`;t=''}
@@ -196,11 +213,11 @@ function row(m,showComp){
   if(m.v)info.push(m.v);
   if(m.pv&&!played(m))info.push('à confirmer');else if(!m.t&&m.h&&!played(m))info.push('horaire à venir');
   if(m.n)info.push(m.n);
-  return `<div class="m${cloche(m)?' mb1':''}">${m.h?`<div class="h">${nm(m.h)}</div><div class="s${t}">${s}</div><div class="a">${nm(m.a)}</div>`:`<div class="x">${esc(m.x)}</div>`}${info.length?`<small>${esc(info.join(' · '))}</small>`:''}${cloche(m)}</div>`}
+  return `<div class="m${cloche(m)?' mb1':''}">${m.h?`<div class="h">${nm(m.h)}</div><div class="s${t}">${s}</div><div class="a">${nm(m.a)}</div>`:`<div class="x">${esc(m.x)}</div>`}${info.length?`<small>${esc(info.join(' · '))}</small>`:''}${cloche(m)}${chaines(m)}</div>`}
 function byDay(list,showComp){let k='',o='';for(const m of list){const d=m.d2?m.d+m.d2:fK.format(at(m));if(d!==k){k=d;o+=`<h3 class="day">${esc(day(m))}</h3>`}o+=row(m,showComp)}return o||'<p class="empty">Aucun match pour l’instant.</p>'}
 function table(t,q){return `<section><h3>${esc(t.name)}</h3><table><thead><tr><th>#</th><th>Équipe</th><th title="Joués">J</th><th title="Gagnés">G</th><th title="Nuls">N</th><th title="Perdus">P</th><th title="Différence de points">Diff</th><th title="Points de bonus">Bon</th><th>Pts</th></tr></thead><tbody>${(t.rows||[]).map((r,i)=>{const d=r.pf-r.pa;return `<tr${q===i+1?' class="q"':''}${CLUB[r.t]?` data-club="${esc(r.t)}"`:''}><td>${i+1}</td><td>${nm(r.t,1)}</td>${[r.j,r.g,r.n,r.p,d>0?'+'+d:d<0?'−'+-d:0,r.b,r.pts].map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`}).join('')}</tbody></table></section>`}
 function until(m){const n=Math.round((Date.parse(fK.format(at(m)))-Date.parse(fK.format(Date.now())))/DAY);return n<=0?'aujourd’hui':n===1?'demain':'dans '+n+' jours'}
-function card(label,m){return m?`<div><p>${label}, <b>${until(m)}</b></p><p class="vs">${big(m.h,' –')} ${big(m.a)}</p><p>${esc(day(m))}${m.t?' à '+fH.format(at(m)):''}</p><p>${esc(m.c.short)}${m.v?' · '+esc(m.v):''}</p></div>`:''}
+function card(label,m){return m?`<div><p>${label}, <b>${until(m)}</b></p><p class="vs">${big(m.h,' –')} ${big(m.a)}</p><p>${esc(day(m))}${m.t?' à '+fH.format(at(m)):''}</p><p>${esc(m.c.short)}${m.v?' · '+esc(m.v):''}</p>${tv(m).length?`<p>À la télé : ${tv(m).map(x=>`${esc(x.n)} (${prix(x)})`).join(', ')}</p>`:''}</div>`:''}
 function hero(){
   const now=Date.now(),up=all().filter(m=>m.h&&!played(m)&&end(m)>now).sort((a,b)=>at(a)-at(b));
   const a=up[0],f=up.find(m=>has(m,'France'));
@@ -216,8 +233,8 @@ function view(){
   const v=cur(),now=Date.now(),L=all().sort((a,b)=>at(a)-at(b));
   $('cal').hidden=v!=='planning';
   if(v==='planning'){
-    const up=L.filter(m=>!played(m)&&end(m)>now).slice(0,14),past=L.filter(m=>m.h&&end(m)<=now||played(m)).reverse().slice(0,14);
-    $('main').innerHTML=`<div class="cols" style="margin-top:0"><section><h2>Prochains matchs</h2>${byDay(up,1)}</section><section><h2>Derniers résultats</h2>${byDay(past,1)}</section></div>`;
+    const up=L.filter(m=>!played(m)&&end(m)>now&&(!grat||libre(m))).slice(0,14),past=L.filter(m=>m.h&&end(m)<=now||played(m)).reverse().slice(0,14);
+    $('main').innerHTML=`<div class="cols" style="margin-top:0"><section><h2>Prochains matchs</h2><div class="fi" role="group" aria-label="Matchs à afficher">${[['0','Tous'],['1','Gratuits à la télé']].map(([v,n])=>`<button type="button" data-grat="${v}" aria-pressed="${(v==='1')===grat}">${n}</button>`).join('')}</div>${byDay(up,1)}</section><section><h2>Derniers résultats</h2>${byDay(past,1)}</section></div>`;
   }else if(v==='bleus'){bleus();
   }else if(v==='equipes'){
     const ts=[...new Set(comps.flatMap(c=>c.tables.flatMap(t=>(t.rows||[]).map(r=>r.t))))].sort((a,b)=>a.localeCompare(b,'fr'));

@@ -35,6 +35,9 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS cloche(ep TEXT,m TEXT,envoye TEXT,PRIMARY KEY(ep,m));CREATE INDEX IF NOT EXISTS im ON cloche(m);`);
   }
 
+  // Chaînes confirmées seulement (« ? » final : à confirmer, « ~ » : une partie des matchs).
+  tele(l) { const t = (Array.isArray(l) ? l : []).map(String).filter(x => !/[?~]$/.test(x)).map(x => `${x} (${/^(France|TF1|TMC|TFX|Groupe TF1)/.test(x) ? 'gratuit' : 'abonnement'})`); return t.length ? ` À la télé : ${t.join(', ')}.` : '' }
+
   async cles() {
     if (this.k) return this.k;
     let s = await this.ctx.storage.get('vapid');
@@ -52,7 +55,7 @@ export class Hub extends DurableObject {
       const r = await fetch(this.env.DATA_URL, { cf: { cacheTtl: 60 } }); if (!r.ok) throw Error(r.status);
       const j = await r.json(), L = {};
       for (const [c, d] of Object.entries(j.comps)) for (const [id, m] of Object.entries(d.matches || {}))
-        if (m.t && m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t))) L[id] = { t: m.t, at: Date.parse(m.t), h: m.h, a: m.a, v: m.v || '', c, n: d.short };
+        if (m.t && m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t))) L[id] = { t: m.t, at: Date.parse(m.t), h: m.h, a: m.a, v: m.v || '', c, n: d.short, tv: m.tv || d.tv };
       this.data = L; this.lu = Date.now();
     } catch (e) { console.error('données', String(e)); if (!this.data) throw e }
     return this.data;
@@ -103,7 +106,7 @@ export class Hub extends DurableObject {
       const m = L[id]; if (!m) continue;
       const reste = (m.at - now) / MIN; if (reste > AVANT + .5 || reste < TROP_TARD) continue;
       const min = Math.round(reste), h = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.at);
-      const msg = { titre: `🏉 ${m.h} – ${m.a}`, texte: `Coup d’envoi à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}`, tag: id, onglet: m.c };
+      const msg = { titre: `🏉 ${m.h} – ${m.a}`, texte: `Coup d’envoi à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}.${this.tele(m.tv)}`, tag: id, onglet: m.c };
       // 40 envois par minute au plus (limite de l'offre gratuite) ; le reste part à la minute suivante.
       for (const r of this.sql.exec('SELECT ep FROM cloche WHERE m=? AND (envoye IS NULL OR envoye<>?) LIMIT ?', id, m.t, 40 - n).toArray()) {
         const st = await this.envoie(r.ep, msg); n++;
