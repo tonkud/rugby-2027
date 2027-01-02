@@ -13,7 +13,7 @@ L'app est fabriquée à partir de la page Claude « Saison rugby 2027 », qui re
 - `public.py` : page Claude vers version en lecture seule, qui garde la dernière bonne version des données sur le téléphone.
 - `site.py` : réglages iPhone, polices, icône, code famille.
 - `alertes.py`, `alertes-url.txt` : cloches et adresse du service d'alertes (code du service dans `worker/`).
-- `photos.py` : chiffre les photos et les écussons dans `photos.enc`.
+- `photos.py` : chiffre les photos, les écussons et les logos des tournois (`comp-six`, `comp-cc`, `comp-top`, `comp-rc`, `comp-cdm`) dans `photos.enc`.
 - `essai.py` : essaie des modifications sur une copie, avec `verifie.py`, avant de les écrire dans la page Claude.
 - `verifie.py` : contrôle `data.json` avant chaque envoi. `python3 outils/verifie.py data.json` doit répondre OK.
 - `historique-six-nations.py`, `historique-coupe-du-monde.py`, `statistiques-six-nations-2026.py` : données des fiches de match, avec leurs contrôles.
