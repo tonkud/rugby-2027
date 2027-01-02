@@ -32,7 +32,7 @@ r(':root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-schem
 r('content="width=device-width,initial-scale=1"','content="width=device-width,initial-scale=1,viewport-fit=cover"')
 r("const y=document.querySelector('header').offsetHeight;","const y=document.querySelector('header').offsetHeight-parseFloat(getComputedStyle(document.querySelector('nav')).top||0);")
 open('site/index.html','w').write(s); shutil.copy('pub/data.json','site/data.json')
-json.dump(dict(name='Saison rugby 2027',short_name='Rugby 2027',lang='fr',start_url='./',scope='./',display='standalone',background_color='#2f3338',theme_color='#2f3338',icons=[dict(src=f'ballon-{n}.png',sizes=f'{n}x{n}',type='image/png') for n in(192,512)]),open('site/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
+json.dump(dict(name='Rugby 2027',short_name='Rugby 2027',lang='fr',start_url='./',scope='./',display='standalone',background_color='#2f3338',theme_color='#2f3338',icons=[dict(src=f'ballon-{n}.png',sizes=f'{n}x{n}',type='image/png') for n in(192,512)]),open('site/manifest.webmanifest','w'),ensure_ascii=False,indent=1)
 open('site/.nojekyll','w').close()
 open('site/README.md','w').write('# Rugby 2027\n\nCalendrier, résultats et classements du rugby masculin en 2027, en lecture seule. `data.json` est actualisé automatiquement.\n\nDrapeaux : flag-icons (MIT). Police : Hanken Grotesk (SIL OFL).\n')
 if os.path.exists('icone-source.jpg'):

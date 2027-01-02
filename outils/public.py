@@ -7,7 +7,6 @@ def r(a,b):
 def cut(a,b,new=''):
     global s
     i=s.index(a); j=s.index(b,i); assert s.count(a)==1; s=s[:i]+new+s[j:]
-r("<title>Saison rugby 2027</title>","<title>Rugby 2027</title>")
 s=re.sub(r'<meta name="claude:search" content="[^"]*">','<meta name="claude:search" content="Suivi du rugby masculin en 2027, en lecture seule : matchs, résultats et classements du Six Nations, de la Champions Cup, du Top 14, du Rugby Championship et de la Coupe du monde, avec les compositions et les statistiques du XV de France. La page s’ouvre sur les prochains matchs et une frise de l’année dessinée comme un terrain, puis un onglet par compétition.">',s,count=1)
 s,n=re.subn(r"const TASK='trig_\w+',SRV='Claude Code Remote',WAIT","const WAIT",s); assert n==1
 r("relevés par Claude dans la presse et sur les sites officiels, du jeudi au lundi à 23h37, ou quand vous touchez « Tout mettre à jour ».","relevés dans la presse et sur les sites officiels à intervalles réguliers.")

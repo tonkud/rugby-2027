@@ -23,7 +23,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);backgrou
 body>header{padding-top:max(12px,var(--top))}@media(max-width:600px){body>header .top h1{font-size:clamp(28px,7.8vw,33px)}}body>nav{top:var(--top)!important}#prev{scroll-margin-top:calc(52px + var(--top))!important}footer{padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <style>
-:root{color-scheme:light;--bg:light-dark(#f3f4f5,#15181b);--ink:light-dark(#23272b,#eceef0);--soft:light-dark(#5a6168,#a3abb2);--line:light-dark(#d8dbde,#343a40);--fav:light-dark(#cfe5f7,#24506f);--btn:light-dark(#ffffff,#262b30);--acc:light-dark(#1f6a99,#7fc0e8);--g1:light-dark(#2f3338,#23272b);--g2:light-dark(#2f3338,#23272b);--chalk:#f7f8f9;--sun:#ffd91a}
+:root{color-scheme:light;--bg:light-dark(#f6f7f8,#15181b);--ink:light-dark(#23272b,#eceef0);--soft:light-dark(#5a6168,#a3abb2);--line:light-dark(#d8dbde,#343a40);--fav:light-dark(#cfe5f7,#24506f);--btn:light-dark(#ffffff,#262b30);--acc:light-dark(#1f6a99,#7fc0e8);--g1:light-dark(#2f3338,#23272b);--g2:light-dark(#2f3338,#23272b);--chalk:#f7f8f9;--sun:#ffd91a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Hanken Grotesk",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
@@ -62,7 +62,7 @@ header{background:var(--g1);color:var(--chalk);padding-block:12px}
 #go:focus-visible{outline-color:var(--chalk)}
 </style>
 <header><div class="in top">
-<h1>Saison rugby 2027</h1>
+<h1>Rugby 2027</h1>
 <button id="go" type="button" hidden>Tout mettre à jour</button><p id="stat" role="status"></p>
 </div></header>
 
@@ -109,7 +109,7 @@ html,body{overflow-x:clip}#cal,#main{touch-action:pan-y pinch-zoom}#cal.sw,#main
 .fi button,.eqs button,.btn,.act a,.act button,.chf button,.sv button{position:relative}:is(.fi button,.eqs button,.btn,.act a,.act button,.chf button,.sv button)::after{content:"";position:absolute;inset:-8px -5px}.eqs button::after{inset:-6px}.fi button::after{inset-inline:0}
 #go,.btn,.eqs button,.act a,.act button,.chf button,.sv button,.ico{border-radius:10px}.ch{border-radius:8px}.fi button:first-child{border-radius:10px 0 0 10px}.fi button:last-child{border-radius:0 10px 10px 0}button.cb{cursor:pointer;border-radius:5px}
 .co{display:flex;align-items:center;gap:14px;margin-top:14px;border-radius:12px}.co.over{outline:3px solid var(--acc);outline-offset:5px}.co b{display:block;font-size:20px;line-height:1.25}.co span{color:var(--soft)}.cop{flex:none;width:76px;height:76px;border-radius:12px;padding:0;overflow:hidden;object-fit:cover;background:var(--btn);border:2px dashed var(--line);font:600 14px/1 inherit;font-family:inherit;color:var(--soft);cursor:pointer}.cop.has{border:0;cursor:inherit}button.cop.has{cursor:pointer}.cop img{width:100%;height:100%;object-fit:cover;display:block}.stf{list-style:none;margin:14px 0 0;padding:0}.stf li{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--line)}.stf span{color:var(--soft)}.stf b{font-weight:600}.apr{margin-top:12px;max-width:62ch;line-height:1.55}.per{margin:16px 0 -4px}
-.lt{display:flex;align-items:center;gap:12px}.lg{display:block;flex:none;object-fit:contain;background:#fff;border-radius:6px;padding:3px;width:auto;height:48px;max-width:104px}nav a .lg{height:26px;width:34px;padding:2px;margin-right:7px;border-radius:5px}.lz{flex:none;display:grid;place-items:center;min-width:56px;height:48px;padding:0;border:2px dashed var(--soft);border-radius:10px;background:none;color:var(--soft);font:600 13px "Hanken Grotesk",sans-serif;cursor:pointer}.lz:hover,.lt.over .lz{border-color:var(--ink);color:var(--ink);background:var(--fav)}.lz.has{border:0;min-width:0}.lz.busy{opacity:.5;cursor:progress}.lt.over{background:var(--fav);border-radius:10px}button.cb:hover{outline:2px solid var(--ink);outline-offset:1px}
+.lt{display:flex;align-items:center;gap:12px}.lg{display:block;flex:none;object-fit:contain;background:#fff;border-radius:6px;padding:3px;width:auto;height:48px;max-width:104px}nav a .lg{height:26px;width:34px;padding:2px;margin-right:7px;border-radius:5px}nav a.lo1{justify-content:center;width:57px;padding:0;background:#fff}nav a.lo1 .lg{width:45px;height:30px;max-width:none;padding:0;margin:0;border-radius:0}nav a.lo1[aria-current]{background:#fff;box-shadow:0 0 0 3px light-dark(#23272b,#7fc0e8)}.lz{flex:none;display:grid;place-items:center;min-width:56px;height:48px;padding:0;border:2px dashed var(--soft);border-radius:10px;background:none;color:var(--soft);font:600 13px "Hanken Grotesk",sans-serif;cursor:pointer}.lz:hover,.lt.over .lz{border-color:var(--ink);color:var(--ink);background:var(--fav)}.lz.has{border:0;min-width:0}.lz.busy{opacity:.5;cursor:progress}.lt.over{background:var(--fav);border-radius:10px}button.cb:hover{outline:2px solid var(--ink);outline-offset:1px}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:8px}
 th,td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
 th{font-size:13px;font-weight:600;color:var(--soft)}
@@ -289,7 +289,7 @@ function hero(){
   $('now').style.left=pos(now)+'%';
 }
 const cur=()=>{const h=location.hash.slice(1);return h==='prepa'?'bleus':h==='equipes'||h==='bleus'||comps.some(c=>c.id===h)?h:'planning'};
-function tabs(){const v=cur();$('tabs').innerHTML=[['planning','Planning'],['bleus','Équipe de France'],...comps.filter(c=>c.id!=='prepa').map(c=>[c.id,c.short]),['equipes','Mes équipes']].map(([i,n])=>`<a href="#${esc(i)}"${i===v?' aria-current="page"':''}>${logo(i)}${esc(n)}</a>`).join('')}
+function tabs(){const v=cur();$('tabs').innerHTML=[['planning','Planning'],['bleus','Équipe de France'],...comps.filter(c=>c.id!=='prepa').map(c=>[c.id,c.short]),['equipes','Mes équipes']].map(([i,n])=>`<a href="#${esc(i)}"${i===v?' aria-current="page"':''}${i!=='bleus'&&logo(i)?` class="lo1" aria-label="${esc(n)}" title="${esc(n)}">${logo(i)}`:`>${logo(i)}${esc(n)}`}</a>`).join('')}
 function view(){
   const v=cur(),now=Date.now(),L=all().sort((a,b)=>at(a)-at(b));
   $('cal').hidden=v!=='planning';
