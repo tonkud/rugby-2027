@@ -5,6 +5,11 @@ import { DurableObject } from 'cloudflare:workers';
 
 const AVANT = 60, TROP_TARD = 30, MAX_TEL = 300, MAX_MATCHS = 150, MIN = 60000;
 const HOTES = /^(web\.push\.apple\.com|fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9-]+\.notify\.windows\.com)$/;
+// Deux apps, un seul service : les adresses qui commencent par /tennis ont leur propre base (téléphones, cloches, clés).
+const APPS = {
+  rugby: { hub: 'hub', url: env => env.DATA_URL, emoji: '🏉', debut: 'Coup d’envoi', page: '/rugby-2027/' },
+  tennis: { hub: 'hub-tennis', url: env => env.DATA_URL_TENNIS || 'https://tonkud.github.io/tennis-2027/data.json', emoji: '🎾', debut: 'Début prévu', page: '/tennis-2027/' }
+};
 const enc = new TextEncoder();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
@@ -15,22 +20,23 @@ export default {
   async fetch(req, env) {
     const cors = { 'access-control-allow-origin': env.SITE, 'access-control-allow-methods': 'GET,POST', 'access-control-allow-headers': 'content-type', 'access-control-max-age': '86400', vary: 'origin' };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
-    const path = new URL(req.url).pathname, o = req.headers.get('origin');
-    if (path === '/') return json({ service: 'Alertes Rugby 2027', etat: 'ok' }, 200, cors);
+    const brut = new URL(req.url).pathname, app = brut === '/tennis' || brut.startsWith('/tennis/') ? 'tennis' : 'rugby', path = app === 'tennis' ? brut.slice(7) || '/' : brut, o = req.headers.get('origin');
+    if (path === '/') return json({ service: app === 'tennis' ? 'Alertes Tennis 2027' : 'Alertes Rugby 2027', etat: 'ok' }, 200, cors);
     if (req.method === 'POST' && o !== env.SITE) return json({ erreur: 'origine refusée' }, 403, cors);
     if (+req.headers.get('content-length') > 4000) return json({ erreur: 'trop long' }, 413, cors);
     try {
-      const hub = env.HUB.get(env.HUB.idFromName('hub'));
-      const r = await hub.appel(path, req.method === 'POST' ? await req.json() : null);
+      const hub = env.HUB.get(env.HUB.idFromName(APPS[app].hub));
+      const r = await hub.appel(path, req.method === 'POST' ? await req.json() : null, app);
       return json(r.corps, r.status, cors);
     } catch (e) { console.error(path, String(e)); return json({ erreur: 'requête illisible' }, 400, cors) }
   },
-  async scheduled(_, env) { await env.HUB.get(env.HUB.idFromName('hub')).tic() }
+  // Une panne de l'une des deux apps ne doit pas bloquer l'autre.
+  async scheduled(_, env) { await Promise.allSettled(Object.keys(APPS).map(a => env.HUB.get(env.HUB.idFromName(APPS[a].hub)).tic(a))) }
 };
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
-    super(ctx, env); this.sql = ctx.storage.sql; this.jwt = {};
+    super(ctx, env); this.sql = ctx.storage.sql; this.jwt = {}; this.app = APPS.rugby;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS tel(ep TEXT PRIMARY KEY,p TEXT NOT NULL,a TEXT NOT NULL,vu INTEGER,essai INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS cloche(ep TEXT,m TEXT,envoye TEXT,PRIMARY KEY(ep,m));CREATE INDEX IF NOT EXISTS im ON cloche(m);
       CREATE TABLE IF NOT EXISTS equipe(ep TEXT,e TEXT,PRIMARY KEY(ep,e));CREATE INDEX IF NOT EXISTS ie ON equipe(e);
@@ -56,12 +62,13 @@ export class Hub extends DurableObject {
   async matchs() {
     if (this.data && Date.now() - this.lu < 5 * MIN) return this.data;
     try {
-      const r = await fetch(this.env.DATA_URL, { cf: { cacheTtl: 60 } }); if (!r.ok) throw Error(r.status);
+      const r = await fetch(this.app.url(this.env), { cf: { cacheTtl: 60 } }); if (!r.ok) throw Error(r.status);
       const j = await r.json(), L = {}, Q = new Set();
       for (const [c, d] of Object.entries(j.comps)) for (const [id, m] of Object.entries(d.matches || {}))
         // Sans horaire (t absent), at reste vide : la cloche est gardée et l'alerte attend que t soit connu. jour sert à refuser un match passé.
-        if (m.h && m.a && m.hs == null && Number.isFinite(Date.parse(m.t || m.d + 'T12:00:00Z'))) L[id] = { t: m.t, at: m.t ? Date.parse(m.t) : null, jour: Date.parse(m.t || m.d + 'T12:00:00Z'), h: m.h, a: m.a, v: m.v || '', c, n: d.short, tv: m.tv || d.tv };
+        if (m.h && m.a && m.hs == null && !m.w && Number.isFinite(Date.parse(m.t || m.d + 'T12:00:00Z'))) L[id] = { t: m.t, at: m.t ? Date.parse(m.t) : null, jour: Date.parse(m.t || m.d + 'T12:00:00Z'), h: m.h, a: m.a, v: m.v || '', c, n: d.tours?.[m.tn]?.n || d.short, tv: m.tv || d.tours?.[m.tn]?.tv || d.tv };
       for (const d of Object.values(j.comps)) { for (const t of d.tables || []) for (const x of t.rows || []) Q.add(x.t); for (const m of Object.values(d.matches || {})) { Q.add(m.h); Q.add(m.a) } }
+      for (const p of Object.values(j.atp?.players || {})) Q.add(p.name);
       this.data = L; this.noms = Q; this.lu = Date.now();
     } catch (e) { console.error('données', String(e)); if (!this.data) throw e }
     return this.data;
@@ -83,7 +90,8 @@ export class Hub extends DurableObject {
   }
   oublie(ep) { for (const t of ['cloche', 'equipe', 'sauf', 'envoi', 'tel']) this.sql.exec(`DELETE FROM ${t} WHERE ep=?`, ep) }
 
-  async appel(path, b) {
+  async appel(path, b, app) {
+    this.app = APPS[app] || APPS.rugby;
     const R = (corps, status) => ({ corps, status });
     if (path === '/cle') return R({ cle: (await this.cles()).pub });
     const s = b?.tel, ep = s?.endpoint;
@@ -92,7 +100,7 @@ export class Hub extends DurableObject {
     if (path === '/mes-cloches') return R(connu ? await this.etat(ep) : { matchs: [], equipes: [] });
     if (path === '/cloche') {
       const id = b.match;
-      if (typeof id !== 'string' || !/^[a-z0-9-]{2,20}$/.test(id)) return R({ erreur: 'match inconnu' }, 400);
+      if (typeof id !== 'string' || !/^[a-z0-9_-]{2,40}$/.test(id)) return R({ erreur: 'match inconnu' }, 400);
       const m = (await this.matchs())[id], E = this.suivies(ep), couvert = m && (E.includes(m.h) || E.includes(m.a));
       if (!b.on) {
         this.sql.exec('DELETE FROM cloche WHERE ep=? AND m=?', ep, id);
@@ -127,21 +135,22 @@ export class Hub extends DurableObject {
       if (!connu) return R({ erreur: 'activez d’abord une cloche' }, 404);
       if (Date.now() - connu.essai < 20000) return R({ erreur: 'patientez 20 secondes' }, 429);
       this.sql.exec('UPDATE tel SET essai=? WHERE ep=?', Date.now(), ep);
-      const st = await this.envoie(ep, { titre: '🏉 Les alertes fonctionnent', texte: 'Vous serez prévenu 1 h avant chaque match coché.', tag: 'essai', onglet: '' });
+      const st = await this.envoie(ep, { titre: this.app.emoji + ' Les alertes fonctionnent', texte: 'Vous serez prévenu 1 h avant chaque match coché.', tag: 'essai', onglet: '' });
       return R({ ok: st >= 200 && st < 300, code: st });
     }
     return R({ erreur: 'adresse inconnue' }, 404);
   }
 
   // Chaque minute : les matchs cochés qui commencent dans une heure ou moins, pas encore annoncés à cet horaire.
-  async tic() {
+  async tic(app) {
+    this.app = APPS[app] || APPS.rugby;
     if (!this.sql.exec('SELECT 1 FROM tel LIMIT 1').toArray().length) return 0;
     const L = await this.matchs(), now = Date.now(); let n = 0;
     for (const id in L) {
       const m = L[id]; if (!m.at) continue;
       const reste = (m.at - now) / MIN; if (reste > AVANT + .5 || reste < TROP_TARD) continue;
       const min = Math.round(reste), h = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit' }).format(m.at);
-      const msg = { titre: `🏉 ${m.h} – ${m.a}`, texte: `Coup d’envoi à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}.${this.tele(m.tv)}`, tag: id, onglet: m.c };
+      const msg = { titre: `${this.app.emoji} ${m.h} – ${m.a}`, texte: `${this.app.debut} à ${h}, dans ${min >= 58 ? '1 heure' : min + ' minutes'}. ${[m.n, m.v].filter(Boolean).join(', ')}.${this.tele(m.tv)}`, tag: id, onglet: m.c };
       // 40 envois par minute au plus (limite de l'offre gratuite) ; le reste part à la minute suivante.
       for (const r of this.sql.exec(`SELECT ep FROM (SELECT ep FROM cloche WHERE m=? UNION SELECT ep FROM equipe WHERE e IN (?,?) AND ep NOT IN (SELECT ep FROM sauf WHERE m=?))
         WHERE ep NOT IN (SELECT ep FROM envoi WHERE m=? AND t=?) LIMIT ?`, id, m.h, m.a, id, id, m.t, 40 - n).toArray()) {
@@ -159,7 +168,7 @@ export class Hub extends DurableObject {
       const k = await this.cles(), aud = new URL(ep).origin, now = Math.floor(Date.now() / 1000);
       let j = this.jwt[aud];
       if (!j || j.exp < now + 3600) {
-        const exp = now + 12 * 3600, x = b64(enc.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(enc.encode(JSON.stringify({ aud, exp, sub: this.env.SITE + '/rugby-2027/' })));
+        const exp = now + 12 * 3600, x = b64(enc.encode('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(enc.encode(JSON.stringify({ aud, exp, sub: this.env.SITE + this.app.page })));
         j = this.jwt[aud] = { exp, v: x + '.' + b64(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, k.priv, enc.encode(x))) };
       }
       const r = await fetch(ep, { method: 'POST', body: await chiffre(JSON.stringify(msg), un64(t.p), un64(t.a)), headers: { authorization: `vapid t=${j.v}, k=${k.pub}`, 'content-encoding': 'aes128gcm', 'content-type': 'application/octet-stream', ttl: '1800', urgency: 'high' } });
