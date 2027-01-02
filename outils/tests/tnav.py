@@ -10,7 +10,7 @@ try:
         g=b.new_context(viewport=dict(width=w,height=600),device_scale_factor=2,service_workers='block').new_page(); g.on('pageerror',lambda e:print('ERR',e))
         g.goto('http://127.0.0.1:8179/#planning'); g.wait_for_timeout(900); print(w,'sans code',g.evaluate(J)); g.click('#famb'); g.fill('#codei',code); g.click('#codeo'); g.wait_for_selector('nav a.lo1',timeout=20000); g.wait_for_timeout(500)
         print(w,'avec code',g.evaluate(J),'nav',g.evaluate("[document.querySelector('nav').offsetHeight,document.querySelector('nav div').scrollWidth,document.documentElement.scrollWidth-innerWidth]")); g.screenshot(path=f'nav{w}-a.png')
-        g.evaluate("location.hash='cc'"); g.wait_for_timeout(500); g.screenshot(path=f'nav{w}-b.png'); g.evaluate("location.hash='cdm'"); g.wait_for_timeout(500); g.screenshot(path=f'nav{w}-c.png')
+        g.evaluate("location.hash='cc'"); g.wait_for_timeout(500); g.screenshot(path=f'nav{w}-b.png'); g.evaluate("location.hash='cdm'"); g.wait_for_timeout(500); g.screenshot(path=f'nav{w}-c.png'); g.evaluate("location.hash='equipes'"); g.wait_for_timeout(400); g.screenshot(path=f'nav{w}-d.png'); g.evaluate("location.hash='bleus'"); g.wait_for_timeout(400); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(200); g.screenshot(path=f'nav{w}-e.png'); g.evaluate("location.hash='planning'"); g.wait_for_timeout(400); g.evaluate('scrollTo(0,0)'); g.wait_for_timeout(200); g.screenshot(path=f'nav{w}-f.png'); g.evaluate('scrollTo(0,1e6)'); g.wait_for_timeout(300); g.screenshot(path=f'nav{w}-g.png')
 finally: srv.kill()
 from PIL import Image
 I=[Image.open(f'nav{w}-{x}.png').convert('RGB').crop((0,0,2*w,520)) for w in(393,1100) for x in 'abc']
