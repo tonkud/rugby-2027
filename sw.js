@@ -1,6 +1,6 @@
-// 1. Ouvre l'app sans réseau : la page, les polices, l'icône et les photos chiffrées sont gardées sur le téléphone.
+// 1. Ouvre l'app sans réseau : la page, les polices et l'icône sont gardées sur le téléphone. Les photos chiffrées sont gérées par la page.
 //    Réseau d'abord, donc une nouvelle version arrive dès l'ouverture suivante. data.json est géré par la page.
-const C = 'rugby-1', R = self.registration.scope, FIXES = ['hanken-grotesk-400.woff2', 'hanken-grotesk-600.woff2', 'hanken-grotesk-700.woff2', 'ballon-180.png', 'ballon-192.png', 'manifest.webmanifest', 'photos.enc'];
+const C = 'rugby-2', R = self.registration.scope, FIXES = ['hanken-grotesk-400.woff2', 'hanken-grotesk-600.woff2', 'hanken-grotesk-700.woff2', 'ballon-180.png', 'ballon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => Promise.allSettled(['', ...FIXES].map(u => c.add(new Request(R + u, { cache: 'no-cache' })))))) });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== C && k.startsWith('rugby-')).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -11,7 +11,7 @@ self.addEventListener('fetch', e => {
   e.waitUntil(net.catch(() => {}));
   e.respondWith((async () => {
     const garde = await caches.match(cle, { cacheName: C }); if (!garde) return net;
-    if (!page && !n.endsWith('.enc')) return garde;                                    // polices et icônes : tout de suite, actualisées en arrière-plan
+    if (!page) return garde;                                    // polices et icônes : tout de suite, actualisées en arrière-plan
     return Promise.race([net.then(r => r.ok ? r : garde, () => garde), new Promise(f => setTimeout(f, 4000, garde))]);
   })());
 });

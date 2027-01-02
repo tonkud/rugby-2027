@@ -47,29 +47,11 @@ r('<p>Tous les horaires sont à l’heure de Paris.</p>','<p>Tous les horaires s
 r('<dialog id="card"','''<dialog id="code" aria-labelledby="codeh"><form id="codef"><h3 id="codeh">Code famille</h3><p>Il affiche les photos des joueurs, les écussons et les logos des tournois. À saisir une seule fois sur ce téléphone.</p><label for="codei">Les six mots, séparés par des espaces</label><textarea id="codei" rows="2" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"></textarea><p id="codem" role="alert"></p><div class="act"><button id="codeo">Afficher les photos</button><button type="button" id="codex">Annuler</button></div></form></dialog>
 <dialog id="card"''')
 r('</style></head>' if '</style></head>' in s else '</head>',"<style>#code form{padding:22px 20px 20px}#code p{margin-top:8px}#code label{display:block;margin-top:16px;font-weight:600}#code textarea{width:100%;margin-top:6px;padding:10px 12px;font:600 18px/1.4 \"Hanken Grotesk\",sans-serif;border:2px solid var(--ink);border-radius:10px;background:var(--btn);color:var(--ink);resize:none}#code .act{padding:16px 0 0}#codem{min-height:1.5em;font-weight:600}#codeo{background:var(--ink)!important;color:var(--bg)!important}#codeo:disabled{opacity:.6}</style>\n</head>")
-r("load().catch(()=>{clearTimeout(timer)","""// Photos : photos.enc est chiffré (AES-GCM). La clé tirée du code reste sur l'appareil ; le code n'y est pas gardé.
-const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''),unhex=t=>new Uint8Array((t.match(/../g)||[]).map(x=>parseInt(x,16)));
-let enc=null;
-async function pack(){if(enc)return enc;const r=await fetch('photos.enc',{cache:'no-cache'});if(!r.ok)throw{code:'net'};return enc=new Uint8Array(await r.arrayBuffer())}
-async function keyOf(code){const e=await pack(),n=(code.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().match(/[a-z]+/g)||[]).join(' ');
-  return crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:e.slice(4,20),iterations:600000},await crypto.subtle.importKey('raw',new TextEncoder().encode(n),'PBKDF2',false,['deriveBits']),256)}
-async function unlock(bits){const e=await pack();let d;
-  try{d=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:e.slice(20,32)},await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt']),e.slice(32)))}catch{throw{code:'bad'}}
-  const n=new DataView(d.buffer).getUint32(0),h=JSON.parse(new TextDecoder().decode(d.subarray(4,4+n)));
-  photos=Object.fromEntries(Object.entries(h).map(([id,[o,l,t]])=>[id,URL.createObjectURL(new Blob([d.subarray(4+n+o,4+n+o+l)],{type:t}))]));
-  enc=null;fam();if(comps.length){hero();tabs();view();centre()}}
-// Une fois le code saisi, la ligne disparaît ; sinon elle reste, car c'est le seul accès au code.
-function fam(){$('fam').hidden=Object.keys(photos).length>0||!!store.get('rugby-cle')}
-fam();
-$('famb').addEventListener('click',()=>{$('codem').textContent='';$('code').showModal();$('codei').focus()});
-$('codex').addEventListener('click',()=>$('code').close());
-$('codef').addEventListener('submit',async e=>{e.preventDefault();const b=$('codeo');if(b.disabled||!$('codei').value.trim())return;b.disabled=true;$('codem').textContent='Vérification…';
-  try{const k=await keyOf($('codei').value);await unlock(k);store.set('rugby-cle',hex(k));$('codei').value='';$('code').close()}
-  catch(x){$('codem').textContent=x?.code==='bad'?'Ce code ne correspond pas. Vérifiez les six mots.':'Les photos ne se chargent pas. Vérifiez votre connexion, puis réessayez.'}
-  b.disabled=false});
-{const k=store.get('rugby-cle');if(k)unlock(unhex(k)).catch(x=>{if(x?.code==='bad'){store.set('rugby-cle','');fam()}})}
-load().catch(()=>{clearTimeout(timer)""")
+import chargement
+r("load().catch(()=>{clearTimeout(timer)",chargement.js('rugby',['portraits.enc'],'Photos, écussons et logos masqués.','')+"load().catch(()=>{clearTimeout(timer)")
+r('id="tabs"></div></nav>\n','id="tabs"></div></nav>\n'+chargement.BANDE)
+r('</head>','<style>'+chargement.CSS+'</style>\n</head>')
 # Site seulement : sous le titre, la date de mise à jour et rien d'autre.
 r("`Dernière vérification le ${fS.format(d).replace(/^1 /,\"1er \")} à ${fH.format(d)}. ${status.text||''}`","`Mise à jour le ${fS.format(d).replace(/^1 /,\"1er \")} à ${fH.format(d)}`")
 open('site/index.html','w').write(s); print('photos: code ajouté',len(s))
-import alertes; alertes.applique()
+import alertes; alertes.applique(); chargement.tamponne()
