@@ -16,7 +16,7 @@ with sync_playwright() as p:
                 for k,m in ML.items():
                     if d['equipe'] in(m['h'],m['a']): (M.add if d['on'] else M.discard)(k)
             r.fulfill(headers=H,content_type='application/json',body=json.dumps({'cle':pub} if q=='/cle' else {'matchs':sorted(M),'equipes':sorted(Q)}))
-        x.route(W+'/**',api); dbg=lambda:g.evaluate('document.documentElement.scrollWidth-innerWidth')
+        x.route(W+'/**',api); dbg=lambda:g.evaluate("Math.max(document.documentElement.scrollWidth-innerWidth,...[...document.querySelectorAll('.stf *,.co *,.per,.apr')].map(e=>e.getBoundingClientRect().right-innerWidth+15))")
         g.goto(U+'#equipes'); g.wait_for_timeout(1200); print(w,'onglet',g.inner_text('nav [aria-current]'),g.locator('[data-eq]').all_inner_texts(),'matchs',g.locator('main .m').count(),'debord',dbg()); g.screenshot(path=f'e{w}-1.png')
         g.click('[data-eq="Toulouse"]'); g.wait_for_timeout(200); print('  Toulouse',g.inner_text('.ks').replace('\n',' ')[:230],'| debord',dbg(),'|',[h for h in g.locator('main h2').all_inner_texts()]); g.screenshot(path=f'e{w}-2.png',full_page=True)
         g.click('[data-suivi]'); g.wait_for_timeout(500); print('  suivi:',g.inner_text('.sv'),'|',g.inner_text('#toast')[:90],'| cloches',g.locator('main .bell[aria-pressed=true]').count(),'/',g.locator('main .bell').count(),'|',g.inner_text('#alt'))

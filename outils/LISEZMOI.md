@@ -29,3 +29,7 @@ Ni le code famille ni les images d'origine ne sont ici. Pour ajouter une photo, 
 ## À la racine
 
 `sw.js` ouvre l'app sans réseau et affiche les alertes. Pour forcer l'effacement des fichiers gardés sur les téléphones, changer `rugby-1` en `rugby-2`.
+
+## Fiches des équipes
+
+`equipes-info.py` contient l’entraîneur, le staff et le texte « À propos » des 54 équipes. Le lancer dans le dossier de travail met à jour la ligne `const INFO=` de la page ; changer aussi la date de relevé dans le script. La photo d’un entraîneur est rangée sous `coach-<nom>`.
